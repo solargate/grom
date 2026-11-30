@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-11-30
+
 ### Google Play
 
 - Your profile now shows your total number of workouts.
@@ -534,7 +536,8 @@ First public release.
 
 - Strava import: convert speed from mph to km/h where applicable
 
-[Unreleased]: https://github.com/solargate/grom/compare/0.18.2...HEAD
+[Unreleased]: https://github.com/solargate/grom/compare/0.19.0...HEAD
+[0.19.0]: https://github.com/solargate/grom/releases/tag/0.19.0
 [0.18.2]: https://github.com/solargate/grom/releases/tag/0.18.2
 [0.18.1]: https://github.com/solargate/grom/releases/tag/0.18.1
 [0.18.0]: https://github.com/solargate/grom/releases/tag/0.18.0
