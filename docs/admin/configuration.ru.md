@@ -54,6 +54,7 @@ go run . --config config-examples/config.prod.tls.yaml
 - Федерация требует HTTPS (`tls.mode: static` или `autocert`). С `tls.mode: off` она не работает.
 - При включённой федерации лайки удалённых тренировок доставляются как ActivityPub `Like` / `Undo`, комментарии — как `Create`/`Delete` Note (`inReplyTo`); локальные тренировки принимают входящие лайки и комментарии с других инстансов. Лайки и комментарии на том же инстансе работают без федерации. Удаление аккаунта (`DELETE /api/v1/auth/me`) доставляет `Delete` локального актора в известные удалённые inbox (best-effort) перед очисткой локальных данных; inbox применяет удалённый actor `Delete`, очищая федеративный кэш этого владельца для получателя.
 - Запросы между серверами используют **HTTP Signatures** (draft cavage-12, RSA-SHA256): исходящие activity подписываются; входящие `POST` в user и shared inbox требуют валидную подпись. Исходящие fetch актора/ключа подписываются instance actor (`GET /actor`). При `federation.authorized_fetch: true` (по умолчанию) ActivityPub GET акторов и outbox тоже требуют подпись (`Vary: Signature`). Ставьте `authorized_fetch: false` только для отладки между доверенными локальными инстансами.
+- Акторы пользователей Grom также объявляют адрес статистики тренировок. Он подчиняется той же настройке Authorized Fetch, что и outbox, и отдаёт итоги тренировок на этом сервере за 12 недель.
 - Устаревшие конфиги с `server.tls.enabled: true` (без `mode`) трактуются как `mode: static`.
 
 ## Регистрация {#registration}

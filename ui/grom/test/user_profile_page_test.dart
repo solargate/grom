@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grom/api_request.dart';
@@ -40,6 +41,7 @@ MockClient userProfileClient({
   List<Map<String, dynamic>> following = const [],
   List<Map<String, dynamic>> followers = const [],
   int followingStatus = 200,
+  http.Response Function()? weeklyStats,
 }) {
   return MockClient((request) async {
     final path = request.url.path;
@@ -75,6 +77,10 @@ MockClient userProfileClient({
         headers: {'content-type': 'application/json'},
       );
     }
+    if (Uri.decodeComponent(path) ==
+        '/api/v1/users/bob@grom.example/weekly-stats') {
+      return weeklyStats?.call() ?? http.Response('', 204);
+    }
     if (path == '/api/v1/social/follow' && request.method == 'POST') {
       return http.Response(
         jsonEncode({
@@ -107,6 +113,48 @@ void main() {
   tearDown(() async {
     await AuthStorage.clear();
     await ServerStorage.clear();
+  });
+
+  testWidgets('weekly stats failure leaves the viewed profile and feed usable',
+      (tester) async {
+    var statsAvailable = false;
+    await tester.pumpWidget(wrap(UserProfilePage(
+      handle: 'bob@grom.example',
+      viewerNickname: 'alice',
+      api: ApiRequest(
+        client: userProfileClient(weeklyStats: () {
+          if (!statsAvailable) return http.Response('', 502);
+          return http.Response(
+            jsonEncode({
+              'used_sport_types': [],
+              'weeks': [
+                for (var i = 0; i < 12; i++)
+                  {
+                    'start_date': DateTime.utc(2026, 9, 14 + i * 7)
+                        .toIso8601String()
+                        .substring(0, 10),
+                    'duration_seconds': 0,
+                    'by_sport': {},
+                  },
+              ],
+            }),
+            200,
+          );
+        }),
+      ),
+    )));
+    await tester.pumpAndSettle();
+
+    expect(find.text('bob'), findsOneWidget);
+    expect(
+        find.text('Could not load weekly workout statistics.'), findsOneWidget);
+    expect(find.text('No workouts yet'), findsOneWidget);
+
+    statsAvailable = true;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LineChart), findsOneWidget);
+    expect(find.text('No workouts yet'), findsOneWidget);
   });
 
   testWidgets('loads identity, counts, and follow button', (tester) async {

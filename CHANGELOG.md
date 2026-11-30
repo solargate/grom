@@ -12,11 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Google Play
 
 - Your profile now shows your total number of workouts.
+- Explore the last 12 weeks of workouts by sport in your profile and other athletes' profiles.
 - You can delete all your workout data from your profile and keep your account.
 
 ### Added
 
 - **UI:** Show the total number of saved workouts in your profile on web and Android.
+- **UI:** Show an interactive chart of weekly workout distance or time by sport in your profile and other athletes' profiles.
 - **UI:** Use **Delete workouts** in your profile to clear your saved workouts after confirming your password. Your account and equipment stay available.
 - **Server:** Store private daily workout history with sport, duration, and distance in both storage drivers.
 

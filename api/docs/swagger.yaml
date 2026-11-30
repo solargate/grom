@@ -1,5 +1,34 @@
 basePath: /api/v1
 definitions:
+  users.SportWeekStats:
+    properties:
+      distance_m:
+        type: number
+      duration_seconds:
+        type: integer
+    type: object
+  users.WeeklyWorkoutStats:
+    properties:
+      used_sport_types:
+        items:
+          type: string
+        type: array
+      weeks:
+        items:
+          $ref: '#/definitions/users.WorkoutWeekStats'
+        type: array
+    type: object
+  users.WorkoutWeekStats:
+    properties:
+      by_sport:
+        additionalProperties:
+          $ref: '#/definitions/users.SportWeekStats'
+        type: object
+      duration_seconds:
+        type: integer
+      start_date:
+        type: string
+    type: object
   v1.CreateEquipmentRequest:
     properties:
       bike_type:
@@ -1988,6 +2017,50 @@ paths:
       security:
       - BearerAuth: []
       summary: List a user's following
+      tags:
+      - users
+  /users/{handle}/weekly-stats:
+    get:
+      description: Returns 12 UTC weeks, oldest first, with duration and sport breakdowns
+        for a local or federated user.
+      parameters:
+      - description: Nickname or handle (URL-encoded)
+        in: path
+        name: handle
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/users.WeeklyWorkoutStats'
+        "204":
+          description: Remote actor does not advertise weekly statistics
+        "400":
+          description: Invalid handle or federation disabled
+          schema:
+            $ref: '#/definitions/v1.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/v1.ErrorResponse'
+        "404":
+          description: Local user not found
+          schema:
+            $ref: '#/definitions/v1.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/v1.ErrorResponse'
+        "502":
+          description: Failed to load remote weekly statistics
+          schema:
+            $ref: '#/definitions/v1.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get weekly workout statistics
       tags:
       - users
   /users/{handle}/workouts:

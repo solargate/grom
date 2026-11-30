@@ -26,6 +26,8 @@ class WorkoutFeedList extends StatefulWidget {
     this.layout = MyWorkoutsLayout.cards,
     this.userHandle,
     this.selfNickname,
+    this.header,
+    this.onRefresh,
   });
 
   final String nickname;
@@ -35,6 +37,8 @@ class WorkoutFeedList extends StatefulWidget {
   final ScrollController scrollController;
   final int refreshToken;
   final bool federationEnabled;
+  final Widget? header;
+  final Future<void> Function()? onRefresh;
   final ValueChanged<Workout> onWorkoutTap;
   final void Function(Workout workout, int photoIndex) onPhotoTap;
   final ValueChanged<String>? onAuthTokenLoaded;
@@ -204,13 +208,60 @@ class WorkoutFeedListState extends State<WorkoutFeedList> {
 
   @override
   Widget build(BuildContext context) {
+    final header = widget.header;
+    final status = _workouts.isEmpty ? _emptyFeed(context) : null;
+    if (header == null && status != null) {
+      return status;
+    }
+
+    final compact = isMobileClient;
+    final listView = CustomScrollView(
+      controller: widget.scrollController,
+      physics: header == null ? null : const AlwaysScrollableScrollPhysics(),
+      semanticChildCount: _workouts.length,
+      slivers: [
+        if (header != null) SliverToBoxAdapter(child: header),
+        if (status != null)
+          SliverFillRemaining(hasScrollBody: false, child: status)
+        else
+          SliverPadding(
+            padding: compact
+                ? EdgeInsets.zero
+                : const EdgeInsets.symmetric(vertical: 8),
+            sliver: SliverList.builder(
+              itemCount: _workouts.length + (_isLoadingMore ? 1 : 0),
+              itemBuilder: (context, index) =>
+                  _buildItem(context, index, compact),
+            ),
+          ),
+      ],
+    );
+
+    return RefreshIndicator(
+      onRefresh: () async {
+        await Future.wait([
+          _loadWorkouts(reset: true),
+          if (widget.onRefresh case final refresh?) refresh(),
+        ]);
+      },
+      child: compact
+          ? ScrollConfiguration(
+              behavior:
+                  ScrollConfiguration.of(context).copyWith(scrollbars: false),
+              child: listView,
+            )
+          : listView,
+    );
+  }
+
+  Widget _emptyFeed(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    if (_isLoading && _workouts.isEmpty) {
+    if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (_error != null && _workouts.isEmpty) {
+    if (_error != null) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -229,82 +280,60 @@ class WorkoutFeedListState extends State<WorkoutFeedList> {
       );
     }
 
-    if (_workouts.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(
-            widget.emptyMessage ?? l10n.noWorkoutsYet,
-            style: Theme.of(context).textTheme.titleMedium,
-            textAlign: TextAlign.center,
-          ),
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(
+          widget.emptyMessage ?? l10n.noWorkoutsYet,
+          style: Theme.of(context).textTheme.titleMedium,
+          textAlign: TextAlign.center,
         ),
+      ),
+    );
+  }
+
+  Widget _buildItem(BuildContext context, int index, bool compact) {
+    if (index >= _workouts.length) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 16),
+        child: Center(child: CircularProgressIndicator()),
       );
     }
-
-    final compact = isMobileClient;
-    final itemCount = _workouts.length + (_isLoadingMore ? 1 : 0);
-    final listView = ListView.builder(
-      controller: widget.scrollController,
-      padding: compact ? EdgeInsets.zero : const EdgeInsets.symmetric(vertical: 8),
-      itemCount: itemCount,
-      itemBuilder: (context, index) {
-        if (index >= _workouts.length) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
-            child: Center(child: CircularProgressIndicator()),
-          );
-        }
-        final workout = _workouts[index];
-        final useList = widget.layout == MyWorkoutsLayout.list;
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              switchInCurve: Curves.easeInOut,
-              switchOutCurve: Curves.easeInOut,
-              child: useList
-                  ? WorkoutListRow(
-                      key: ValueKey('list-${workout.id}'),
-                      workout: workout,
-                      onTap: () => widget.onWorkoutTap(workout),
-                    )
-                  : WorkoutCard(
-                      key: ValueKey('card-${workout.id}'),
-                      workout: workout,
-                      authToken: _authToken ?? '',
-                      federationEnabled: widget.federationEnabled,
-                      selfNickname: widget.selfNickname,
-                      compact: compact,
-                      onTap: () => widget.onWorkoutTap(workout),
-                      onPhotoTap: (photoIndex) =>
-                          widget.onPhotoTap(workout, photoIndex),
-                    ),
-            ),
-            if (compact && index < _workouts.length - 1)
-              useList
-                  ? const Divider(height: 1)
-                  : Container(
-                      height: 8,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .surfaceContainerHighest,
-                    ),
-          ],
-        );
-      },
-    );
-
-    return RefreshIndicator(
-      onRefresh: () => _loadWorkouts(reset: true),
-      child: compact
-          ? ScrollConfiguration(
-              behavior: ScrollConfiguration.of(context)
-                  .copyWith(scrollbars: false),
-              child: listView,
-            )
-          : listView,
+    final workout = _workouts[index];
+    final useList = widget.layout == MyWorkoutsLayout.list;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 200),
+          switchInCurve: Curves.easeInOut,
+          switchOutCurve: Curves.easeInOut,
+          child: useList
+              ? WorkoutListRow(
+                  key: ValueKey('list-${workout.id}'),
+                  workout: workout,
+                  onTap: () => widget.onWorkoutTap(workout),
+                )
+              : WorkoutCard(
+                  key: ValueKey('card-${workout.id}'),
+                  workout: workout,
+                  authToken: _authToken ?? '',
+                  federationEnabled: widget.federationEnabled,
+                  selfNickname: widget.selfNickname,
+                  compact: compact,
+                  onTap: () => widget.onWorkoutTap(workout),
+                  onPhotoTap: (photoIndex) =>
+                      widget.onPhotoTap(workout, photoIndex),
+                ),
+        ),
+        if (compact && index < _workouts.length - 1)
+          useList
+              ? const Divider(height: 1)
+              : Container(
+                  height: 8,
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                ),
+      ],
     );
   }
 }

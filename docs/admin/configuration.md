@@ -54,6 +54,7 @@ Notes:
 - Federation requires HTTPS (`tls.mode: static` or `autocert`). It cannot run with `tls.mode: off`.
 - With federation enabled, likes on remote workouts are delivered as ActivityPub `Like` / `Undo`, and comments as `Create`/`Delete` Note (`inReplyTo`); local workouts accept incoming likes and comments from other instances. Same-instance likes and comments work without federation. Account deletion (`DELETE /api/v1/auth/me`) delivers a `Delete` of the local actor to known remote inboxes (best-effort) before wiping local data; the inbox applies remote actor `Delete` by purging that owner’s federated cache for the recipient.
 - Server-to-server requests use **HTTP Signatures** (draft cavage-12, RSA-SHA256): outbound activities are signed; inbound `POST` to user and shared inboxes must present a valid signature. Outbound actor/key fetches are signed as the instance actor (`GET /actor`). When `federation.authorized_fetch` is true (default), ActivityPub GETs for user actors and outboxes also require a signature (`Vary: Signature`). Set `authorized_fetch: false` only for local debugging between trusted instances.
+- Grom user actors also advertise a weekly workout statistics endpoint. It follows the same Authorized Fetch setting as the outbox and serves 12 weeks of totals for workouts on that server.
 - Legacy configs with `server.tls.enabled: true` (and no `mode`) are treated as `mode: static`.
 
 ## Registration

@@ -229,6 +229,30 @@ class AppLocalizationsRu extends AppLocalizations {
   String get workoutDuration => 'Время';
 
   @override
+  String get weeklyStatsAllSports => 'Все виды спорта';
+
+  @override
+  String get weeklyStatsThisWeek => 'На этой неделе';
+
+  @override
+  String weeklyStatsDateRange(String start, String end) {
+    return '$start — $end';
+  }
+
+  @override
+  String weeklyStatsHours(String value) {
+    return '$value ч';
+  }
+
+  @override
+  String get weeklyStatsLoadFailed =>
+      'Не удалось загрузить статистику тренировок по неделям.';
+
+  @override
+  String get weeklyStatsUnavailable =>
+      'Статистика тренировок по неделям недоступна.';
+
+  @override
   String get workoutDistance => 'Расстояние';
 
   @override

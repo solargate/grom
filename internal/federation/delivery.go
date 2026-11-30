@@ -323,23 +323,28 @@ func (d *Delivery) ResolveRemote(parsed social.ParsedHandle) (*social.UserSearch
 }
 
 func fetchActor(client *http.Client, blobs blob.Store, parsed social.ParsedHandle) (map[string]any, error) {
+	actor, _, err := fetchActorDocument(context.Background(), client, blobs, parsed)
+	return actor, err
+}
+
+func fetchActorDocument(ctx context.Context, client *http.Client, blobs blob.Store, parsed social.ParsedHandle) (map[string]any, string, error) {
 	webfingerURL := fmt.Sprintf("https://%s/.well-known/webfinger?resource=acct:%s",
 		parsed.Domain, parsed.Handle)
-	req, err := http.NewRequest(http.MethodGet, webfingerURL, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, webfingerURL, nil)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	resp, err := client.Do(req)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return nil, social.ErrUserNotFound
+		return nil, "", social.ErrUserNotFound
 	}
 	var jrd map[string]any
 	if err := json.NewDecoder(resp.Body).Decode(&jrd); err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	links, _ := jrd["links"].([]any)
 	var actorURLStr string
@@ -351,12 +356,12 @@ func fetchActor(client *http.Client, blobs blob.Store, parsed social.ParsedHandl
 		}
 	}
 	if actorURLStr == "" {
-		return nil, social.ErrUserNotFound
+		return nil, "", social.ErrUserNotFound
 	}
 
-	actorReq, err := http.NewRequest(http.MethodGet, actorURLStr, nil)
+	actorReq, err := http.NewRequestWithContext(ctx, http.MethodGet, actorURLStr, nil)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	actorReq.Header.Set("Accept", "application/activity+json")
 	if err := signOutboundGET(blobs, actorReq); err != nil {
@@ -364,17 +369,20 @@ func fetchActor(client *http.Client, blobs blob.Store, parsed social.ParsedHandl
 	}
 	actorResp, err := client.Do(actorReq)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	defer actorResp.Body.Close()
 	if actorResp.StatusCode != http.StatusOK {
-		return nil, social.ErrUserNotFound
+		return nil, "", social.ErrUserNotFound
 	}
 	var actor map[string]any
 	if err := json.NewDecoder(actorResp.Body).Decode(&actor); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return actor, nil
+	if actorResp.Request != nil {
+		actorURLStr = actorResp.Request.URL.String()
+	}
+	return actor, actorURLStr, nil
 }
 
 func signOutboundGET(blobs blob.Store, req *http.Request) error {

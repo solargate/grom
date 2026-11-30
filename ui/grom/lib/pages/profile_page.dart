@@ -6,6 +6,7 @@ import '../auth_storage.dart';
 import '../models/social.dart';
 import '../widgets/follow_list_dialog.dart';
 import '../widgets/profile_form_dialog.dart';
+import '../widgets/profile_weekly_stats.dart';
 import '../widgets/user_profile_view.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -28,6 +29,7 @@ class ProfilePage extends StatefulWidget {
 
 class ProfilePageState extends State<ProfilePage> {
   late final ApiRequest _api = widget.api ?? ApiRequest();
+  final _weeklyStatsKey = GlobalKey<ProfileWeeklyStatsState>();
 
   String _name = '';
   bool _hasAvatar = false;
@@ -151,7 +153,7 @@ class ProfilePageState extends State<ProfilePage> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
 
-    if (_isLoading) {
+    if (_isLoading && _authToken == null) {
       return const Center(child: CircularProgressIndicator());
     }
 
@@ -175,7 +177,12 @@ class ProfilePageState extends State<ProfilePage> {
     }
 
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: () async {
+        await Future.wait([
+          _load(),
+          if (_weeklyStatsKey.currentState case final stats?) stats.reload(),
+        ]);
+      },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
@@ -207,6 +214,16 @@ class ProfilePageState extends State<ProfilePage> {
           if (_totalWorkouts case final total?) ...[
             SizedBox(height: profileCardGap),
             ProfileCountCard(label: l10n.totalWorkouts(total)),
+          ],
+          if (_authToken case final token?) ...[
+            SizedBox(height: profileCardGap),
+            ProfileWeeklyStats(
+              key: _weeklyStatsKey,
+              api: _api,
+              token: token,
+              handle: widget.nickname,
+              refreshToken: widget.workoutRefreshToken,
+            ),
           ],
         ],
       ),

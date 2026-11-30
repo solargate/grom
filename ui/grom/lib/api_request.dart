@@ -9,6 +9,7 @@ import 'models/equipment.dart';
 import 'models/parsed_track_metadata.dart';
 import 'models/social.dart';
 import 'models/user_public_profile.dart';
+import 'models/weekly_workout_stats.dart';
 import 'models/workout.dart';
 import 'models/workout_heartrate.dart';
 import 'models/workout_cadence.dart';

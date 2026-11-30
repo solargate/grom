@@ -19,7 +19,7 @@ cli:
 	cd cmd/grom && go build -ldflags "$(LDFLAGS)" -o grom
 
 apidoc:
-	cd api && swag init -d v1
+	cd api && swag init -d v1,../internal/users
 
 $(VENV_STAMP): requirements.txt
 	python3 -m venv $(PYTHON_VENV)
