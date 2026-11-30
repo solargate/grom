@@ -232,9 +232,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weeklyStatsAllSports => 'All sports';
 
   @override
-  String get weeklyStatsThisWeek => 'This week';
-
-  @override
   String weeklyStatsDateRange(String start, String end) {
     return '$start – $end';
   }

@@ -520,12 +520,6 @@ abstract class AppLocalizations {
   /// **'All sports'**
   String get weeklyStatsAllSports;
 
-  /// No description provided for @weeklyStatsThisWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'This week'**
-  String get weeklyStatsThisWeek;
-
   /// No description provided for @weeklyStatsDateRange.
   ///
   /// In en, this message translates to:

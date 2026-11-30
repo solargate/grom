@@ -84,7 +84,6 @@
   "workoutStartTime": "Start time",
   "workoutDuration": "Time",
   "weeklyStatsAllSports": "All sports",
-  "weeklyStatsThisWeek": "This week",
   "weeklyStatsDateRange": "{start} – {end}",
   "@weeklyStatsDateRange": {
     "placeholders": {

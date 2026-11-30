@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Google Play
+
+- The weekly workout chart now shows the selected week's date range above the totals.
+
+### Changed
+
+- **UI:** Show the selected week's date range above the workout totals in profiles and remove the redundant **This week** heading.
+
 ## [0.19.0] - 2026-11-30
 
 ### Google Play

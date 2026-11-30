@@ -232,9 +232,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get weeklyStatsAllSports => 'Все виды спорта';
 
   @override
-  String get weeklyStatsThisWeek => 'На этой неделе';
-
-  @override
   String weeklyStatsDateRange(String start, String end) {
     return '$start — $end';
   }

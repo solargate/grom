@@ -84,7 +84,6 @@
   "workoutStartTime": "Время начала",
   "workoutDuration": "Время",
   "weeklyStatsAllSports": "Все виды спорта",
-  "weeklyStatsThisWeek": "На этой неделе",
   "weeklyStatsDateRange": "{start} — {end}",
   "weeklyStatsHours": "{value} ч",
   "weeklyStatsLoadFailed": "Не удалось загрузить статистику тренировок по неделям.",

@@ -195,7 +195,8 @@ void main() {
 
     await tester.pumpWidget(page(0));
     await tester.pumpAndSettle();
-    expect(find.text('This week'), findsOneWidget);
+    expect(find.text('This week'), findsNothing);
+    expect(find.text('Nov 30, 2026 – Dec 6, 2026'), findsOneWidget);
     expect(chart().lineBarsData.single.spots, hasLength(12));
     expect(chart().lineBarsData.single.spots.last.y, 3);
 
@@ -211,8 +212,7 @@ void main() {
     await tester.tapAt(Offset(rect.left + 8, rect.top + 20));
     await tester.pumpAndSettle();
     expect(chart().extraLinesData.verticalLines.single.x, 0);
-    expect(find.text('This week'), findsNothing);
-    expect(find.textContaining('Sep 14, 2026'), findsOneWidget);
+    expect(find.text('Sep 14, 2026 – Sep 20, 2026'), findsOneWidget);
 
     final sportRow = find.byType(SingleChildScrollView);
     await tester.drag(sportRow, const Offset(-250, 0));

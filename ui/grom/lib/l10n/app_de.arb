@@ -84,7 +84,6 @@
   "workoutStartTime": "Startzeit",
   "workoutDuration": "Zeit",
   "weeklyStatsAllSports": "Alle Sportarten",
-  "weeklyStatsThisWeek": "Diese Woche",
   "weeklyStatsDateRange": "{start} – {end}",
   "weeklyStatsHours": "{value} Std.",
   "weeklyStatsLoadFailed": "Die wöchentliche Trainingsstatistik konnte nicht geladen werden.",

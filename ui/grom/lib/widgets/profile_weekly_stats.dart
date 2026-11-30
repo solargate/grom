@@ -191,9 +191,6 @@ class ProfileWeeklyStatsState extends State<ProfileWeeklyStats> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (selected == lastIndex)
-                Text(l10n.weeklyStatsThisWeek,
-                    style: theme.textTheme.titleMedium),
               Text(range, style: theme.textTheme.bodyMedium),
               const SizedBox(height: 8),
               Wrap(
