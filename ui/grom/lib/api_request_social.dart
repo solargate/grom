@@ -139,6 +139,25 @@ mixin _SocialApi on _ApiTransport {
     throw _parseError(response, authenticated: true);
   }
 
+  Future<WeeklyWorkoutStats?> getUserWeeklyStats({
+    required String token,
+    required String handle,
+  }) async {
+    final response = await _request(
+      'GET',
+      _userHandleUri(handle, 'weekly-stats'),
+      headers: _bearerHeaders(token),
+    );
+
+    if (response.statusCode == 200) {
+      return WeeklyWorkoutStats.fromJson(_decode(response));
+    }
+    if (response.statusCode == 204 || response.statusCode == 404) {
+      return null;
+    }
+    throw _parseError(response, authenticated: true);
+  }
+
   Future<List<FollowInfo>> listUserFollowing({
     required String token,
     required String handle,

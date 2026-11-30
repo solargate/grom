@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grom/api_request.dart';
@@ -65,6 +66,7 @@ MockClient profileClient({
   List<Map<String, dynamic>> followers = const [],
   List<Map<String, dynamic>> following = const [],
   int? Function()? totalWorkouts,
+  Map<String, dynamic> Function()? weeklyStats,
 }) {
   return MockClient((request) async {
     if (request.url.path == '/api/v1/auth/me') {
@@ -95,6 +97,10 @@ MockClient profileClient({
         200,
         headers: {'content-type': 'application/json'},
       );
+    }
+    if (request.url.path == '/api/v1/users/alice/weekly-stats' &&
+        weeklyStats != null) {
+      return http.Response(jsonEncode(weeklyStats()), 200);
     }
     return http.Response('not found', 404);
   });
@@ -139,6 +145,95 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets(
+      'weekly chart switches metrics and selects an empty week at 320 px',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    var runDistance = 5000;
+    var requests = 0;
+    final api = ApiRequest(client: profileClient(
+      weeklyStats: () {
+        requests++;
+        return {
+          'used_sport_types': ['Run', 'WeightTraining'],
+          'weeks': [
+            for (var i = 0; i < 12; i++)
+              {
+                'start_date': DateTime.utc(2026, 9, 14 + i * 7)
+                    .toIso8601String()
+                    .substring(0, 10),
+                'duration_seconds': i == 11 ? 10800 : 0,
+                'by_sport': {
+                  if (i == 11) ...{
+                    'Run': {
+                      'distance_m': runDistance,
+                      'duration_seconds': 7200,
+                    },
+                    'WeightTraining': {
+                      'distance_m': 0,
+                      'duration_seconds': 3600,
+                    },
+                  },
+                },
+              },
+          ],
+        };
+      },
+    ));
+    Widget page(int refreshToken) => wrap(ProfilePage(
+          nickname: 'alice',
+          api: api,
+          workoutRefreshToken: refreshToken,
+        ));
+    final chartFinder = find.byType(LineChart);
+    LineChartData chart() => tester.widget<LineChart>(chartFinder).data;
+
+    await tester.pumpWidget(page(0));
+    await tester.pumpAndSettle();
+    expect(find.text('This week'), findsOneWidget);
+    expect(chart().lineBarsData.single.spots, hasLength(12));
+    expect(chart().lineBarsData.single.spots.last.y, 3);
+
+    await tester.tap(find.text('Run'));
+    await tester.pump();
+    expect(chartFinder, findsNWidgets(2));
+    await tester.pumpAndSettle();
+    expect(chart().lineBarsData.single.spots.last.y, 5);
+    expect(find.text('Distance'), findsOneWidget);
+    expect(find.text('2h 0m'), findsOneWidget);
+
+    final rect = tester.getRect(chartFinder);
+    await tester.tapAt(Offset(rect.left + 8, rect.top + 20));
+    await tester.pumpAndSettle();
+    expect(chart().extraLinesData.verticalLines.single.x, 0);
+    expect(find.text('This week'), findsNothing);
+    expect(find.textContaining('Sep 14, 2026'), findsOneWidget);
+
+    final sportRow = find.byType(SingleChildScrollView);
+    await tester.drag(sportRow, const Offset(-250, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Weight Training'));
+    await tester.pumpAndSettle();
+    expect(chart().lineBarsData.single.spots.last.y, 1);
+    expect(chart().extraLinesData.verticalLines.single.x, 0);
+    expect(find.text('Distance'), findsNothing);
+    expect(requests, 1);
+
+    runDistance = 8000;
+    await tester.pumpWidget(page(1));
+    await tester.pumpAndSettle();
+    expect(requests, 2);
+    expect(chart().extraLinesData.verticalLines.single.x, 0);
+    await tester.tap(find.text('Run'));
+    await tester.pumpAndSettle();
+    expect(chart().lineBarsData.single.spots.last.y, 8);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('hides the workout total when the server omits it',
       (tester) async {

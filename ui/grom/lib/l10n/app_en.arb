@@ -83,6 +83,23 @@
   "workoutDate": "Date",
   "workoutStartTime": "Start time",
   "workoutDuration": "Time",
+  "weeklyStatsAllSports": "All sports",
+  "weeklyStatsThisWeek": "This week",
+  "weeklyStatsDateRange": "{start} – {end}",
+  "@weeklyStatsDateRange": {
+    "placeholders": {
+      "start": {"type": "String"},
+      "end": {"type": "String"}
+    }
+  },
+  "weeklyStatsHours": "{value} h",
+  "@weeklyStatsHours": {
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+  "weeklyStatsLoadFailed": "Could not load weekly workout statistics.",
+  "weeklyStatsUnavailable": "Weekly workout statistics are unavailable.",
   "workoutDistance": "Distance",
   "workoutPace": "Pace",
   "workoutPaceAvg": "Avg. pace",

@@ -1610,6 +1610,73 @@
                 }
             }
         },
+        "/users/{handle}/weekly-stats": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Returns 12 UTC weeks, oldest first, with duration and sport breakdowns for a local or federated user.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users"
+                ],
+                "summary": "Get weekly workout statistics",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Nickname or handle (URL-encoded)",
+                        "name": "handle",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/users.WeeklyWorkoutStats"
+                        }
+                    },
+                    "204": {
+                        "description": "Remote actor does not advertise weekly statistics"
+                    },
+                    "400": {
+                        "description": "Invalid handle or federation disabled",
+                        "schema": {
+                            "$ref": "#/definitions/v1.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/v1.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Local user not found",
+                        "schema": {
+                            "$ref": "#/definitions/v1.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/v1.ErrorResponse"
+                        }
+                    },
+                    "502": {
+                        "description": "Failed to load remote weekly statistics",
+                        "schema": {
+                            "$ref": "#/definitions/v1.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/users/{handle}/workouts": {
             "get": {
                 "security": [
@@ -3074,6 +3141,51 @@
         }
     },
     "definitions": {
+        "users.SportWeekStats": {
+            "type": "object",
+            "properties": {
+                "distance_m": {
+                    "type": "number"
+                },
+                "duration_seconds": {
+                    "type": "integer"
+                }
+            }
+        },
+        "users.WeeklyWorkoutStats": {
+            "type": "object",
+            "properties": {
+                "used_sport_types": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "weeks": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/users.WorkoutWeekStats"
+                    }
+                }
+            }
+        },
+        "users.WorkoutWeekStats": {
+            "type": "object",
+            "properties": {
+                "by_sport": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/definitions/users.SportWeekStats"
+                    }
+                },
+                "duration_seconds": {
+                    "type": "integer"
+                },
+                "start_date": {
+                    "type": "string"
+                }
+            }
+        },
         "v1.CreateEquipmentRequest": {
             "type": "object",
             "required": [

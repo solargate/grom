@@ -514,6 +514,42 @@ abstract class AppLocalizations {
   /// **'Time'**
   String get workoutDuration;
 
+  /// No description provided for @weeklyStatsAllSports.
+  ///
+  /// In en, this message translates to:
+  /// **'All sports'**
+  String get weeklyStatsAllSports;
+
+  /// No description provided for @weeklyStatsThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get weeklyStatsThisWeek;
+
+  /// No description provided for @weeklyStatsDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end}'**
+  String weeklyStatsDateRange(String start, String end);
+
+  /// No description provided for @weeklyStatsHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} h'**
+  String weeklyStatsHours(String value);
+
+  /// No description provided for @weeklyStatsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load weekly workout statistics.'**
+  String get weeklyStatsLoadFailed;
+
+  /// No description provided for @weeklyStatsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly workout statistics are unavailable.'**
+  String get weeklyStatsUnavailable;
+
   /// No description provided for @workoutDistance.
   ///
   /// In en, this message translates to:

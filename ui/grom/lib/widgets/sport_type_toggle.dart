@@ -19,40 +19,68 @@ class SportTypeToggleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     final info = sportTypeById(sportTypeId);
-    final color = sportTypeColor(sportTypeId);
-    final label = sportTypeLabel(l10n, sportTypeId);
-    final icon = info?.icon ?? Icons.sports;
+    return SportFilterButton(
+      label: sportTypeLabel(l10n, sportTypeId),
+      icon: info?.icon ?? Icons.sports,
+      color: sportTypeColor(sportTypeId),
+      selected: selected,
+      onTap: () => onSelected(!selected),
+    );
+  }
+}
+
+class SportFilterButton extends StatelessWidget {
+  const SportFilterButton({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
 
     final mutedOutline = theme.colorScheme.outline.withValues(alpha: 0.45);
     final borderColor = selected ? color : mutedOutline;
     final fill = selected ? color.withValues(alpha: 0.18) : Colors.transparent;
-    final foreground = selected
-        ? color
-        : theme.colorScheme.onSurface.withValues(alpha: 0.7);
+    final foreground =
+        selected ? color : theme.colorScheme.onSurface.withValues(alpha: 0.7);
 
-    return Material(
-      color: fill,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: borderColor, width: selected ? 1.5 : 1),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: () => onSelected(!selected),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 18, color: foreground),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: theme.textTheme.labelLarge?.copyWith(color: foreground),
-              ),
-            ],
+    return Semantics(
+      selected: selected,
+      child: Material(
+        color: fill,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: borderColor, width: selected ? 1.5 : 1),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 18, color: foreground),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style:
+                      theme.textTheme.labelLarge?.copyWith(color: foreground),
+                ),
+              ],
+            ),
           ),
         ),
       ),

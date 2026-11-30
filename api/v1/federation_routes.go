@@ -23,6 +23,7 @@ func (a *App) registerFederationRoutes(router *gin.Engine) {
 	router.GET("/users/:nickname", a.actorHandler())
 	router.POST("/users/:nickname/inbox", a.inboxHandler())
 	router.GET("/users/:nickname/outbox", a.outboxHandler())
+	router.GET("/users/:nickname/weekly-stats", a.federatedWeeklyStats)
 	router.GET("/users/:nickname/followers", a.followersCollectionHandler())
 	router.GET("/users/:nickname/following", a.followingCollectionHandler())
 	router.GET("/users/:nickname/workouts/:id", a.workoutObjectHandler())
@@ -131,18 +132,23 @@ func (a *App) actorHandler() gin.HandlerFunc {
 			return
 		}
 		response := gin.H{
-			"@context": []string{
+			"@context": []any{
 				"https://www.w3.org/ns/activitystreams",
 				"https://w3id.org/security/v1",
+				gin.H{fed.WeeklyStatsActorField: gin.H{
+					"@id":   "https://grom.solargate.team/ns#weeklyWorkoutStats",
+					"@type": "@id",
+				}},
 			},
-			"id":                actorURL(user.Nickname),
-			"type":              "Person",
-			"preferredUsername": user.Nickname,
-			"name":              user.Name,
-			"inbox":             actorURL(user.Nickname) + "/inbox",
-			"outbox":            actorURL(user.Nickname) + "/outbox",
-			"followers":         actorURL(user.Nickname) + "/followers",
-			"following":         actorURL(user.Nickname) + "/following",
+			"id":                      actorURL(user.Nickname),
+			"type":                    "Person",
+			"preferredUsername":       user.Nickname,
+			"name":                    user.Name,
+			"inbox":                   actorURL(user.Nickname) + "/inbox",
+			"outbox":                  actorURL(user.Nickname) + "/outbox",
+			"followers":               actorURL(user.Nickname) + "/followers",
+			"following":               actorURL(user.Nickname) + "/following",
+			fed.WeeklyStatsActorField: actorURL(user.Nickname) + "/weekly-stats",
 			"publicKey": gin.H{
 				"id":           keyID,
 				"owner":        actorURL(user.Nickname),

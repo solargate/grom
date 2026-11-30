@@ -8,6 +8,7 @@ import '../models/user_public_profile.dart';
 import '../models/workout.dart';
 import '../pages/workout_detail_page.dart';
 import '../widgets/follow_list_dialog.dart';
+import '../widgets/profile_weekly_stats.dart';
 import '../widgets/user_profile_view.dart';
 import '../widgets/workout_feed_list.dart';
 
@@ -45,7 +46,7 @@ class UserProfilePage extends StatefulWidget {
 class _UserProfilePageState extends State<UserProfilePage> {
   late final ApiRequest _api = widget.api ?? ApiRequest();
   final _scrollController = ScrollController();
-  final _feedKey = GlobalKey<WorkoutFeedListState>();
+  final _weeklyStatsKey = GlobalKey<ProfileWeeklyStatsState>();
 
   UserPublicProfile? _profile;
   List<FollowInfo> _following = [];
@@ -57,8 +58,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
 
   ViewerFollow? get _viewerFollow => _profile?.viewerFollow;
 
-  bool get _isFollowing =>
-      _viewerFollow != null && _viewerFollow!.isActive;
+  bool get _isFollowing => _viewerFollow != null && _viewerFollow!.isActive;
 
   @override
   void initState() {
@@ -157,7 +157,9 @@ class _UserProfilePageState extends State<UserProfilePage> {
 
     setState(() => _followBusy = true);
     try {
-      if (_isFollowing && _viewerFollow != null && _viewerFollow!.id.isNotEmpty) {
+      if (_isFollowing &&
+          _viewerFollow != null &&
+          _viewerFollow!.id.isNotEmpty) {
         await _api.unfollowUser(token: token, followId: _viewerFollow!.id);
         if (!mounted) return;
         setState(() {
@@ -173,7 +175,8 @@ class _UserProfilePageState extends State<UserProfilePage> {
           _followBusy = false;
         });
       } else {
-        final follow = await _api.followUser(token: token, handle: profile.handle);
+        final follow =
+            await _api.followUser(token: token, handle: profile.handle);
         if (!mounted) return;
         setState(() {
           _profile = UserPublicProfile(
@@ -293,74 +296,70 @@ class _UserProfilePageState extends State<UserProfilePage> {
       return const SizedBox.shrink();
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: EdgeInsets.fromLTRB(
-            profilePageInset,
-            profilePageInset,
-            profilePageInset,
-            0,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ProfileIdentityCard(
-                nickname: profile.nickname,
-                name: profile.name,
-                hasAvatar: profile.hasAvatar,
-                avatarUrl: profile.avatarUrl,
-                authToken: _authToken,
-                trailing: _followBusy
-                    ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : IconButton.filledTonal(
-                        onPressed: _toggleFollow,
-                        icon: Icon(
-                          _isFollowing ? Icons.person_remove : Icons.person_add,
-                        ),
-                        tooltip: _isFollowing ? l10n.unfollow : l10n.follow,
+    return WorkoutFeedList(
+      nickname: widget.viewerNickname ?? '',
+      selfNickname: widget.viewerNickname,
+      userHandle: widget.handle,
+      scope: 'feed',
+      scrollController: _scrollController,
+      refreshToken: 0,
+      federationEnabled: widget.federationEnabled,
+      api: _api,
+      onWorkoutTap: _openWorkout,
+      onPhotoTap: (workout, _) => _openWorkout(workout),
+      emptyMessage: l10n.noWorkoutsFromUser,
+      onRefresh: () async {
+        await _weeklyStatsKey.currentState?.reload();
+      },
+      header: Padding(
+        padding: EdgeInsets.fromLTRB(
+          profilePageInset,
+          profilePageInset,
+          profilePageInset,
+          8,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ProfileIdentityCard(
+              nickname: profile.nickname,
+              name: profile.name,
+              hasAvatar: profile.hasAvatar,
+              avatarUrl: profile.avatarUrl,
+              authToken: _authToken,
+              trailing: _followBusy
+                  ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : IconButton.filledTonal(
+                      onPressed: _toggleFollow,
+                      icon: Icon(
+                        _isFollowing ? Icons.person_remove : Icons.person_add,
                       ),
-              ),
+                      tooltip: _isFollowing ? l10n.unfollow : l10n.follow,
+                    ),
+            ),
+            SizedBox(height: profileCardGap),
+            ProfileFollowCountCards(
+              followingCount: activeFollowingCount(_following),
+              followersCount: _followers.length,
+              onFollowingTap: _openFollowing,
+              onFollowersTap: _openFollowers,
+            ),
+            if (_authToken case final token?) ...[
               SizedBox(height: profileCardGap),
-              ProfileFollowCountCards(
-                followingCount: activeFollowingCount(_following),
-                followersCount: _followers.length,
-                onFollowingTap: _openFollowing,
-                onFollowersTap: _openFollowers,
+              ProfileWeeklyStats(
+                key: _weeklyStatsKey,
+                api: _api,
+                token: token,
+                handle: widget.handle,
               ),
             ],
-          ),
+          ],
         ),
-        const SizedBox(height: 8),
-        Expanded(
-          child: WorkoutFeedList(
-            key: _feedKey,
-            nickname: widget.viewerNickname ?? '',
-            selfNickname: widget.viewerNickname,
-            userHandle: widget.handle,
-            scope: 'feed',
-            scrollController: _scrollController,
-            refreshToken: 0,
-            federationEnabled: widget.federationEnabled,
-            api: _api,
-            onWorkoutTap: _openWorkout,
-            onPhotoTap: (workout, photoIndex) {
-              _openWorkout(workout);
-            },
-            onAuthTokenLoaded: (token) {
-              if (_authToken != token) {
-                setState(() => _authToken = token);
-              }
-            },
-            emptyMessage: l10n.noWorkoutsFromUser,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
