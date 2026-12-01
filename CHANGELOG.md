@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The weekly workout chart now shows the selected week's date range above the totals.
 - Import recent public Garmin Connect workouts with your own Personal API key.
+- Sync Strava and Garmin from one button and see the result for each service.
 - Garmin and Strava now use matching settings fields and concise sync results.
 
 ### Added
@@ -21,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Android:** Use one Home sync button for all enabled workout sources and show progress and results by service.
 - **Android:** Match Garmin settings fields and sync notices to Strava, and keep the saved Garmin key visible as dots.
 - **Android:** Simplify Garmin settings and save the sync limit when leaving the field.
 - **UI:** Show the selected week's date range above the workout totals in profiles and remove the redundant **This week** heading.

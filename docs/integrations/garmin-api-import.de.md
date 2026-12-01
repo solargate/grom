@@ -6,7 +6,7 @@ Mit Ihrem persönlichen Garmin Connect API-Schlüssel können Sie aktuelle öffe
 
 1. Melden Sie sich bei [Garmin Connect an und erstellen Sie einen persönlichen API-Schlüssel](https://connect.garmin.com/app/settings/personalApiToken). Wählen Sie eine Gültigkeitsdauer und kopieren Sie den Schlüssel, sobald Garmin ihn anzeigt.
 2. Öffnen Sie in Grom für Android **Integration → Externe Dienste → Garmin**, aktivieren Sie **Workouts aus Garmin importieren**, fügen Sie den Schlüssel ein und wählen Sie **Verbinden**.
-3. Tippen Sie auf der Startseite auf **Garmin synchronisieren**. Standardmäßig prüft Grom die letzten 10 Aktivitäten. In den Garmin-Einstellungen können Sie einen Wert zwischen 1 und 200 festlegen.
+3. Tippen Sie auf der Startseite auf **Trainings synchronisieren**. Standardmäßig prüft Grom die letzten 10 Aktivitäten. In den Garmin-Einstellungen können Sie einen Wert zwischen 1 und 200 festlegen. Die Schaltfläche synchronisiert alle aktivierten Quellen und zeigt das Ergebnis für jede Quelle an.
 
 Grom beendet die Suche bei der ersten bereits aus Garmin importierten Aktivität. Es speichert die gefundenen Aktivitäten von der ältesten bis zur neuesten. So können Sie einen abgebrochenen Import wiederholen, solange die Aktivitäten im eingestellten Zeitraum liegen. Deaktivieren Sie den Schalter, um die Synchronisierung zu pausieren. **Trennen** entfernt den gespeicherten Schlüssel aus Grom. Wenn der Schlüssel abgelaufen ist oder widerrufen wurde, erstellen Sie einen neuen Schlüssel und verbinden Sie Garmin erneut.
 

@@ -580,7 +580,9 @@
       "message": { "type": "String" }
     }
   },
-  "stravaApiSyncing": "Синхронизация…",
+  "workoutSync": "Синхронизировать тренировки",
+  "workoutSyncProgress": "Синхронизация тренировок из {service}…",
+  "workoutSyncResult": "{service} — {message}",
   "apiSyncImported": "Импортировано тренировок: {count}",
   "@apiSyncImported": {
     "placeholders": {
@@ -702,7 +704,5 @@
   "garminStorageFailed": "Не удалось получить доступ к настройкам Garmin на этом устройстве.",
   "garminUploadFailed": "Не удалось завершить импорт Garmin на сервере Grom. Повторите синхронизацию.",
   "garminRequestFailed": "Не удалось выполнить запрос к Garmin. Повторите попытку.",
-  "garminSync": "Синхронизировать Garmin",
-  "garminSyncing": "Синхронизация тренировок из Garmin…",
-  "garminPartialImport": "{imported}. {reason}"
+  "apiSyncPartialImport": "{imported}. {reason}"
 }

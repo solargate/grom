@@ -1236,7 +1236,17 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get stravaApiSyncing => 'Синхронизация…';
+  String get workoutSync => 'Синхронизировать тренировки';
+
+  @override
+  String workoutSyncProgress(String service) {
+    return 'Синхронизация тренировок из $service…';
+  }
+
+  @override
+  String workoutSyncResult(String service, String message) {
+    return '$service — $message';
+  }
 
   @override
   String apiSyncImported(int count) {
@@ -1480,13 +1490,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось выполнить запрос к Garmin. Повторите попытку.';
 
   @override
-  String get garminSync => 'Синхронизировать Garmin';
-
-  @override
-  String get garminSyncing => 'Синхронизация тренировок из Garmin…';
-
-  @override
-  String garminPartialImport(String imported, String reason) {
+  String apiSyncPartialImport(String imported, String reason) {
     return '$imported. $reason';
   }
 }

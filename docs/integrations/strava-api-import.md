@@ -20,10 +20,10 @@ New Strava apps start in single-player mode (only the app owner can authorize), 
 2. Enable **Import workouts from Strava**.
 3. Enter Client ID, Client Secret, and optionally **Workouts per sync** (default **10**, max **200**).
 4. Tap **Connect with Strava**, authorize with scope `activity:read`, and confirm the status shows **OK**.
-5. On **Home**, tap the sync icon in the app bar (same placement/behavior as the former Health Sync button).
+5. On **Home**, tap **Sync workouts** in the app bar. The button runs all enabled sources and reports each result separately.
 6. Grom shows a “Synchronizing…” dialog, then a snackbar with how many workouts were imported (or that none were new).
 
-Turning the toggle **off** only hides the Home sync button; credentials and tokens remain on the device. Logging out of Grom also leaves Strava settings intact.
+Turning off Strava excludes it from Home sync. Credentials and tokens remain on the device, including after logout from Grom.
 
 ## Sync rules
 

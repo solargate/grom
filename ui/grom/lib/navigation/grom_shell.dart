@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:grom/l10n/app_localizations.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 import '../api_request.dart';
 import '../auth_storage.dart';
@@ -34,6 +33,7 @@ import '../widgets/add_workout_sheet.dart';
 import '../widgets/profile_menu.dart';
 import '../widgets/track_recording_recovery_dialog.dart';
 import '../widgets/workout_detail_menu.dart';
+import '../widgets/workout_sync_button.dart';
 import 'grom_destination.dart';
 import 'grom_shell_scope.dart';
 import 'grom_side_menu.dart';
@@ -59,6 +59,7 @@ class _GromShellState extends State<GromShell> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   final _homePageKey = GlobalKey<HomePageState>();
   final _profilePageKey = GlobalKey<ProfilePageState>();
+  final _workoutSyncButtonKey = GlobalKey();
   final ApiRequest _api = ApiRequest();
   final NotificationService _notifications = NotificationService();
   late final GarminSyncService? _garmin =
@@ -91,18 +92,15 @@ class _GromShellState extends State<GromShell> {
   MyWorkoutsLayout _myWorkoutsLayout = MyWorkoutsLayout.cards;
   VoidCallback? _onToggleMyWorkoutsLayout;
 
-  bool _stravaApiEnabled = false;
-  bool _stravaApiConnected = false;
+  final _strava = StravaApiSyncService.instance;
 
   StreamSubscription<SessionEndReason>? _sessionSub;
 
   bool get _isLoggedIn => _nickname != null;
   bool get _isAndroid =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
-  bool get _showStravaApiSyncButton =>
+  bool get _showWorkoutSyncButton =>
       _isAndroid &&
-      _stravaApiEnabled &&
-      _stravaApiConnected &&
       _selectedDestination == GromDestination.home &&
       !_isViewingWorkout &&
       !_isViewingFeedPhoto &&
@@ -153,8 +151,7 @@ class _GromShellState extends State<GromShell> {
   @override
   void initState() {
     super.initState();
-    StravaApiSyncService.instance.addListener(_onStravaApiChanged);
-    unawaited(_loadStravaApiState());
+    if (_isAndroid) unawaited(_strava.loadFromStorage());
     if (isMobileClient) {
       _sharedTrackSub = watchSharedTracks().listen(_handleSharedTrackResult);
     }
@@ -166,92 +163,10 @@ class _GromShellState extends State<GromShell> {
   @override
   void dispose() {
     _garmin?.dispose();
-    StravaApiSyncService.instance.removeListener(_onStravaApiChanged);
     _sharedTrackSub?.cancel();
     _sessionSub?.cancel();
     SessionCoordinator.instance.emitExpiredEvents = false;
     super.dispose();
-  }
-
-  Future<void> _loadStravaApiState() async {
-    await StravaApiSyncService.instance.loadFromStorage();
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _stravaApiEnabled = StravaApiSyncService.instance.enabled;
-      _stravaApiConnected = StravaApiSyncService.instance.connected;
-    });
-  }
-
-  void _onStravaApiChanged() {
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _stravaApiEnabled = StravaApiSyncService.instance.enabled;
-      _stravaApiConnected = StravaApiSyncService.instance.connected;
-    });
-  }
-
-  Future<void> _runStravaApiSync() async {
-    final l10n = AppLocalizations.of(context)!;
-
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        content: Row(
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(width: 24),
-            Expanded(child: Text(l10n.stravaApiSyncing)),
-          ],
-        ),
-      ),
-    );
-
-    final result = await StravaApiSyncService.instance.syncWorkouts();
-
-    if (!mounted) {
-      return;
-    }
-    // Session expiry dismisses overlays via the coordinator; skip local dialog/snack.
-    if (result.kind == StravaApiSyncResultKind.cancelled && !_isLoggedIn) {
-      return;
-    }
-    Navigator.of(context, rootNavigator: true).pop();
-
-    final message = stravaApiSyncResultSnackBarMessage(
-      result,
-      imported: l10n.apiSyncImported,
-      noNewWorkouts: l10n.apiSyncNoNewWorkouts,
-      notConnected: l10n.stravaApiNotConnected,
-      notEnabled: l10n.stravaApiNotEnabled,
-      authFailed: l10n.stravaApiAuthFailed,
-      cancelled: l10n.stravaApiSyncCancelled,
-      syncError: l10n.stravaApiSyncError,
-    );
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-
-    if (result.kind == StravaApiSyncResultKind.imported) {
-      setState(() => _workoutRefreshToken++);
-    }
-  }
-
-  Widget? _buildStravaApiSyncHeaderButton() {
-    if (!_showStravaApiSyncButton) {
-      return null;
-    }
-    final l10n = AppLocalizations.of(context)!;
-    return IconButton(
-      tooltip: l10n.stravaApiImportToggle,
-      onPressed:
-          StravaApiSyncService.instance.syncing ? null : _runStravaApiSync,
-      icon: const Icon(Symbols.directory_sync),
-    );
   }
 
   void _useGarminAccount(String? userId) {
@@ -263,58 +178,61 @@ class _GromShellState extends State<GromShell> {
     ));
   }
 
-  Widget _buildGarminSyncHeaderButton() {
-    final service = _garmin;
-    if (service == null ||
-        !_isLoggedIn ||
-        _selectedDestination != GromDestination.home ||
-        _isViewingWorkout ||
-        _isViewingFeedPhoto) {
-      return const SizedBox.shrink();
-    }
-
+  Widget _buildWorkoutSyncHeaderButton() {
+    final garmin = _garmin!;
     return ListenableBuilder(
-      listenable: service,
+      listenable: Listenable.merge([_strava, garmin]),
       builder: (context, _) {
-        if (!service.enabled || !service.connected) {
-          return const SizedBox.shrink();
-        }
-        return IconButton(
-          tooltip: AppLocalizations.of(context)!.garminSync,
-          onPressed: service.busy ? null : () => _runGarminSync(service),
-          icon: const Icon(Icons.watch_outlined),
+        final l10n = AppLocalizations.of(context)!;
+        return WorkoutSyncButton(
+          key: _workoutSyncButtonKey,
+          busy: _strava.syncing || garmin.busy,
+          sources: [
+            if (_strava.enabled)
+              (name: l10n.strava, run: () => _syncStrava(l10n)),
+            if (garmin.enabled)
+              (name: 'Garmin', run: () => _syncGarmin(garmin, l10n)),
+          ],
+          onWorkoutsImported: () => setState(() => _workoutRefreshToken++),
         );
       },
     );
   }
 
-  Future<void> _runGarminSync(GarminSyncService service) async {
-    final navigator = Navigator.of(context, rootNavigator: true);
-    final progress = DialogRoute<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => PopScope(
-        canPop: false,
-        child: AlertDialog(
-          content: Row(
-            children: [
-              const CircularProgressIndicator(),
-              const SizedBox(width: 24),
-              Expanded(child: Text(AppLocalizations.of(context)!.garminSyncing)),
-            ],
-          ),
-        ),
-      ),
+  Future<WorkoutSyncResult> _syncStrava(AppLocalizations l10n) async {
+    final result = await _strava.syncWorkouts();
+    if (result.kind == StravaApiSyncResultKind.cancelled) {
+      return (imported: 0, message: null);
+    }
+    final message = stravaApiSyncResultSnackBarMessage(
+      result,
+      imported: l10n.apiSyncImported,
+      noNewWorkouts: l10n.apiSyncNoNewWorkouts,
+      notConnected: l10n.stravaApiNotConnected,
+      notEnabled: l10n.stravaApiNotEnabled,
+      authFailed: l10n.stravaApiAuthFailed,
+      cancelled: l10n.stravaApiSyncCancelled,
+      syncError: l10n.stravaApiSyncError,
     );
-    unawaited(navigator.push(progress));
-    final result = await service.syncWorkouts();
-    if (!mounted) return;
-    if (progress.isActive) navigator.removeRoute(progress);
-    final message = garminSyncMessage(AppLocalizations.of(context)!, result);
-    if (message == null) return;
+    return (
+      imported: result.importedCount,
+      message: result.importedCount > 0 &&
+              result.kind != StravaApiSyncResultKind.imported
+          ? l10n.apiSyncPartialImport(
+              l10n.apiSyncImported(result.importedCount), message)
+          : message,
+    );
+  }
 
-    if (result.created > 0) setState(() => _workoutRefreshToken++);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  Future<WorkoutSyncResult> _syncGarmin(
+    GarminSyncService service,
+    AppLocalizations l10n,
+  ) async {
+    if (!service.connected) {
+      return (imported: 0, message: l10n.garminDisconnected);
+    }
+    final result = await service.syncWorkouts();
+    return (imported: result.created, message: garminSyncMessage(l10n, result));
   }
 
   Widget? _buildSportFilterHeaderButton() {
@@ -1444,8 +1362,7 @@ class _GromShellState extends State<GromShell> {
         actions: [
           if (_showSportFilterButton) _buildSportFilterHeaderButton()!,
           if (_showMyWorkoutsLayoutButton) _buildMyWorkoutsLayoutHeaderButton()!,
-          if (_showStravaApiSyncButton) _buildStravaApiSyncHeaderButton()!,
-          _buildGarminSyncHeaderButton(),
+          if (_showWorkoutSyncButton) _buildWorkoutSyncHeaderButton(),
           if (_isViewingWorkout) _buildWorkoutDetailMenu(),
           if (_isViewingOwnProfile) _buildProfileMenu(),
         ],
@@ -1497,9 +1414,8 @@ class _GromShellState extends State<GromShell> {
                             _buildSportFilterHeaderButton()!,
                           if (_showMyWorkoutsLayoutButton)
                             _buildMyWorkoutsLayoutHeaderButton()!,
-                          if (_showStravaApiSyncButton)
-                            _buildStravaApiSyncHeaderButton()!,
-                          _buildGarminSyncHeaderButton(),
+                          if (_showWorkoutSyncButton)
+                            _buildWorkoutSyncHeaderButton(),
                           if (_isViewingWorkout) _buildWorkoutDetailMenu(),
                           if (_isViewingOwnProfile) _buildProfileMenu(),
                         ],

@@ -580,7 +580,9 @@
       "message": { "type": "String" }
     }
   },
-  "stravaApiSyncing": "Synchronisiere…",
+  "workoutSync": "Trainings synchronisieren",
+  "workoutSyncProgress": "Trainings aus {service} werden synchronisiert…",
+  "workoutSyncResult": "{service} — {message}",
   "apiSyncImported": "{count} Trainings importiert",
   "@apiSyncImported": {
     "placeholders": {
@@ -702,7 +704,5 @@
   "garminStorageFailed": "Auf die Garmin-Einstellungen auf diesem Gerät konnte nicht zugegriffen werden.",
   "garminUploadFailed": "Der Garmin-Import auf dem Grom-Server konnte nicht abgeschlossen werden. Versuchen Sie erneut zu synchronisieren.",
   "garminRequestFailed": "Die Garmin-Anfrage konnte nicht abgeschlossen werden. Versuchen Sie es erneut.",
-  "garminSync": "Garmin synchronisieren",
-  "garminSyncing": "Workouts werden von Garmin synchronisiert…",
-  "garminPartialImport": "{imported}. {reason}"
+  "apiSyncPartialImport": "{imported}. {reason}"
 }

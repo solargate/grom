@@ -6,7 +6,7 @@ Use your own Garmin Connect Personal API key to import recent public activities.
 
 1. Sign in to [Garmin Connect and create a Personal API key](https://connect.garmin.com/app/settings/personalApiToken). Choose an expiration date and copy the key when Garmin displays it.
 2. In Grom for Android, open **Integration → External services → Garmin**, enable **Import workouts from Garmin**, paste the key and select **Connect**.
-3. On **Home**, tap **Sync Garmin**. Grom checks the latest 10 Garmin activities by default. Change the limit to any value from 1 to 200 in the Garmin settings.
+3. On **Home**, tap **Sync workouts**. Grom checks the latest 10 Garmin activities by default. Change the limit to any value from 1 to 200 in the Garmin settings. The button runs all enabled sources and reports each result separately.
 
 Grom stops checking at the first activity already imported from Garmin. It saves the selected activities from oldest to newest, so you can retry an interrupted import while those activities are still in the configured window. To pause sync, turn off the switch. **Disconnect** removes the saved key from Grom. If the key expires or is revoked, create a new key and connect again.
 

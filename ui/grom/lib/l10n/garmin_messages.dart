@@ -19,7 +19,7 @@ String? garminSyncMessage(AppLocalizations l10n, GarminSyncResult result) {
   if (problem != null) {
     final message = garminProblemMessage(l10n, problem);
     return result.created > 0
-        ? l10n.garminPartialImport(
+        ? l10n.apiSyncPartialImport(
             l10n.apiSyncImported(result.created), message)
         : message;
   }

@@ -591,7 +591,20 @@
       "message": { "type": "String" }
     }
   },
-  "stravaApiSyncing": "Synchronizing…",
+  "workoutSync": "Sync workouts",
+  "workoutSyncProgress": "Syncing workouts from {service}…",
+  "workoutSyncResult": "{service} — {message}",
+  "@workoutSyncProgress": {
+    "placeholders": {
+      "service": {"type": "String"}
+    }
+  },
+  "@workoutSyncResult": {
+    "placeholders": {
+      "service": {"type": "String"},
+      "message": {"type": "String"}
+    }
+  },
   "apiSyncImported": "Imported {count} workouts",
   "@apiSyncImported": {
     "placeholders": {
@@ -713,10 +726,8 @@
   "garminStorageFailed": "Could not access the Garmin settings on this device.",
   "garminUploadFailed": "Could not complete the Garmin import on the Grom server. Try syncing again.",
   "garminRequestFailed": "Could not complete the Garmin request. Try again.",
-  "garminSync": "Sync Garmin",
-  "garminSyncing": "Syncing workouts from Garmin…",
-  "garminPartialImport": "{imported}. {reason}",
-  "@garminPartialImport": {
+  "apiSyncPartialImport": "{imported}. {reason}",
+  "@apiSyncPartialImport": {
     "placeholders": {
       "imported": {"type": "String"},
       "reason": {"type": "String"}

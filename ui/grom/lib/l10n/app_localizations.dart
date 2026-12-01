@@ -2332,11 +2332,23 @@ abstract class AppLocalizations {
   /// **'Strava connect failed: {message}'**
   String stravaApiConnectError(String message);
 
-  /// No description provided for @stravaApiSyncing.
+  /// No description provided for @workoutSync.
   ///
   /// In en, this message translates to:
-  /// **'Synchronizing…'**
-  String get stravaApiSyncing;
+  /// **'Sync workouts'**
+  String get workoutSync;
+
+  /// No description provided for @workoutSyncProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing workouts from {service}…'**
+  String workoutSyncProgress(String service);
+
+  /// No description provided for @workoutSyncResult.
+  ///
+  /// In en, this message translates to:
+  /// **'{service} — {message}'**
+  String workoutSyncResult(String service, String message);
 
   /// No description provided for @apiSyncImported.
   ///
@@ -2753,23 +2765,11 @@ abstract class AppLocalizations {
   /// **'Could not complete the Garmin request. Try again.'**
   String get garminRequestFailed;
 
-  /// No description provided for @garminSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync Garmin'**
-  String get garminSync;
-
-  /// No description provided for @garminSyncing.
-  ///
-  /// In en, this message translates to:
-  /// **'Syncing workouts from Garmin…'**
-  String get garminSyncing;
-
-  /// No description provided for @garminPartialImport.
+  /// No description provided for @apiSyncPartialImport.
   ///
   /// In en, this message translates to:
   /// **'{imported}. {reason}'**
-  String garminPartialImport(String imported, String reason);
+  String apiSyncPartialImport(String imported, String reason);
 }
 
 class _AppLocalizationsDelegate

@@ -66,7 +66,7 @@ Unter Android kann Grom eine Systembenachrichtigung zeigen, wenn jemand Ihr Work
 
 ## Garmin-Connect-Import
 
-Unter **Android** verbinden Sie Ihren persönlichen Garmin-API-Schlüssel unter **Integration → Externe Dienste → Garmin**. Über **Garmin synchronisieren** auf der Startseite importieren Sie aktuelle öffentliche Aktivitäten. Grom verwendet die originale FIT-Datei, wenn sie verfügbar ist. Weitere Informationen im [Garmin-Connect-Import](../integrations/garmin-api-import.md).
+Unter **Android** verbinden Sie Ihren persönlichen Garmin-API-Schlüssel unter **Integration → Externe Dienste → Garmin**. Über **Trainings synchronisieren** auf der Startseite importieren Sie aktuelle öffentliche Aktivitäten. Grom verwendet die originale FIT-Datei, wenn sie verfügbar ist. Weitere Informationen im [Garmin-Connect-Import](../integrations/garmin-api-import.md).
 
 ## Strava-Import
 

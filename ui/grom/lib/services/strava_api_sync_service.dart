@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:grom/api_request.dart';
 
 import '../auth_storage.dart';
+import '../server_storage.dart';
+import '../session.dart';
 import 'strava_api_auth.dart';
 import 'strava_api_client.dart';
 import 'strava_api_constants.dart';
@@ -166,7 +168,8 @@ class StravaApiSyncService extends ChangeNotifier {
       return const StravaApiSyncResult(kind: StravaApiSyncResultKind.error);
     }
     if (!_enabled) {
-      return const StravaApiSyncResult(kind: StravaApiSyncResultKind.notEnabled);
+      return const StravaApiSyncResult(
+          kind: StravaApiSyncResultKind.notEnabled);
     }
     if (!_connected) {
       return const StravaApiSyncResult(
@@ -177,6 +180,9 @@ class StravaApiSyncService extends ChangeNotifier {
     _syncing = true;
     notifyListeners();
 
+    final server = ServerStorage.cachedBaseUrl;
+    String? sessionToken;
+    var imported = 0;
     try {
       final gromToken = await _gromTokenProvider();
       if (gromToken == null || gromToken.isEmpty) {
@@ -184,6 +190,14 @@ class StravaApiSyncService extends ChangeNotifier {
           kind: StravaApiSyncResultKind.authFailed,
           message: 'not authenticated',
         );
+      }
+      sessionToken = gromToken;
+
+      Future<void> checkSession() async {
+        final token = await _gromTokenProvider();
+        if (token != gromToken || ServerStorage.cachedBaseUrl != server) {
+          throw SessionExpiredException();
+        }
       }
 
       final accessToken = await _auth.ensureAccessToken();
@@ -203,13 +217,14 @@ class StravaApiSyncService extends ChangeNotifier {
         page: 1,
       );
 
-      var imported = 0;
       for (final summary in activities) {
+        await checkSession();
         final externalId = '${summary.id}';
         final exists = await _api.hasExternalID(
           token: gromToken,
           name: kStravaExternalIDName,
           id: externalId,
+          notifyOnUnauthorized: false,
         );
         if (exists) {
           // Newest-first: stop at first already-imported Strava workout.
@@ -221,8 +236,13 @@ class StravaApiSyncService extends ChangeNotifier {
             gromToken: gromToken,
             accessToken: accessToken,
             summary: summary,
+            checkSession: checkSession,
           );
           imported++;
+        } on SessionExpiredException {
+          rethrow;
+        } on ApiException catch (error) {
+          if (error.statusCode == 401) rethrow;
         } catch (_) {
           // Continue with remaining newer activities; stop only on existing id.
         }
@@ -241,11 +261,13 @@ class StravaApiSyncService extends ChangeNotifier {
       if (error.statusCode == 401 || error.statusCode == 403) {
         return StravaApiSyncResult(
           kind: StravaApiSyncResultKind.authFailed,
+          importedCount: imported,
           message: error.message,
         );
       }
       return StravaApiSyncResult(
         kind: StravaApiSyncResultKind.error,
+        importedCount: imported,
         message: error.message,
       );
     } on SessionExpiredException {
@@ -253,13 +275,25 @@ class StravaApiSyncService extends ChangeNotifier {
         kind: StravaApiSyncResultKind.cancelled,
       );
     } on ApiException catch (error) {
+      if (error.statusCode == 401) {
+        final currentToken = await _gromTokenProvider();
+        if (currentToken == sessionToken &&
+            currentToken != null &&
+            ServerStorage.cachedBaseUrl == server) {
+          await SessionCoordinator.instance.notifyUnauthorized();
+        }
+        return const StravaApiSyncResult(
+            kind: StravaApiSyncResultKind.cancelled);
+      }
       return StravaApiSyncResult(
         kind: StravaApiSyncResultKind.error,
+        importedCount: imported,
         message: error.message,
       );
     } catch (error) {
       return StravaApiSyncResult(
         kind: StravaApiSyncResultKind.error,
+        importedCount: imported,
         message: error.toString(),
       );
     } finally {
@@ -272,6 +306,7 @@ class StravaApiSyncService extends ChangeNotifier {
     required String gromToken,
     required String accessToken,
     required StravaSummaryActivity summary,
+    required Future<void> Function() checkSession,
   }) async {
     // Prefer detail for description / photo counts when available.
     var activity = summary;
@@ -303,7 +338,8 @@ class StravaApiSyncService extends ChangeNotifier {
           startDate: activity.startDate,
           samples: samples,
           deviceName: activity.deviceName,
-          elapsedSeconds: activity.elapsedTime > 0 ? activity.elapsedTime : null,
+          elapsedSeconds:
+              activity.elapsedTime > 0 ? activity.elapsedTime : null,
           movingSeconds: activity.movingTime > 0 ? activity.movingTime : null,
           distanceMeters:
               activity.distanceMeters > 0 ? activity.distanceMeters : null,
@@ -378,8 +414,10 @@ class StravaApiSyncService extends ChangeNotifier {
         'calories': activity.calories!.toStringAsFixed(0),
     };
 
+    await checkSession();
     await _api.createWorkoutMultipart(
       token: gromToken,
+      notifyOnUnauthorized: false,
       fields: fields,
       trackBytes: trackBytes,
       trackFilename: trackFilename,

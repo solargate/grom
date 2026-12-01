@@ -66,7 +66,7 @@ On Android, when someone likes or comments on **your** workout (including from a
 
 ## Garmin Connect import
 
-On **Android**, connect your own Garmin Personal API key under **Integration → External services → Garmin**. Use **Sync Garmin** on Home to import recent public activities. Grom uses the original FIT when available. See [Garmin Connect import](../integrations/garmin-api-import.md).
+On **Android**, connect your own Garmin Personal API key under **Integration → External services → Garmin**. Use **Sync workouts** on Home to import recent public activities. Grom uses the original FIT when available. See [Garmin Connect import](../integrations/garmin-api-import.md).
 
 ## Strava import
 
