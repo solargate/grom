@@ -1205,7 +1205,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stravaApiClientSecretLabel => 'Strava client secret';
 
   @override
-  String get stravaApiSyncLimitLabel => 'Тренировок за sync';
+  String get apiSyncLimitLabel => 'Тренировок за sync';
 
   @override
   String get stravaApiConnectStatusDisconnected => 'Нет';
@@ -1236,15 +1236,25 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get stravaApiSyncing => 'Синхронизация…';
+  String get workoutSync => 'Синхронизировать тренировки';
 
   @override
-  String stravaApiImported(int count) {
+  String workoutSyncProgress(String service) {
+    return 'Синхронизация тренировок из $service…';
+  }
+
+  @override
+  String workoutSyncResult(String service, String message) {
+    return '$service — $message';
+  }
+
+  @override
+  String apiSyncImported(int count) {
     return 'Импортировано тренировок: $count';
   }
 
   @override
-  String get stravaApiNoNewWorkouts => 'Новых тренировок не найдено';
+  String get apiSyncNoNewWorkouts => 'Новых тренировок не найдено';
 
   @override
   String get stravaApiNotConnected =>
@@ -1433,4 +1443,54 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get patFailedToRevoke => 'Не удалось отозвать токен';
+
+  @override
+  String get garminImportToggle => 'Импорт тренировок из Garmin';
+
+  @override
+  String get garminGetKey => 'Получить персональный ключ Garmin API';
+
+  @override
+  String get garminPersonalKey => 'Персональный ключ API';
+
+  @override
+  String get garminConnected => 'Garmin подключён';
+
+  @override
+  String get garminDisconnected => 'Garmin не подключён';
+
+  @override
+  String get garminConnect => 'Подключить';
+
+  @override
+  String get garminDisconnect => 'Отключить';
+
+  @override
+  String get garminKeyRejected =>
+      'Garmin отклонил ключ или срок доступа истёк. Для подключения введите действующий персональный ключ API.';
+
+  @override
+  String get garminRateLimited =>
+      'Garmin ограничил число запросов. Повторите попытку позже.';
+
+  @override
+  String get garminTrackFailed =>
+      'Не удалось прочитать исходный файл Garmin. Повторите синхронизацию.';
+
+  @override
+  String get garminStorageFailed =>
+      'Не удалось получить доступ к настройкам Garmin на этом устройстве.';
+
+  @override
+  String get garminUploadFailed =>
+      'Не удалось завершить импорт Garmin на сервере Grom. Повторите синхронизацию.';
+
+  @override
+  String get garminRequestFailed =>
+      'Не удалось выполнить запрос к Garmin. Повторите попытку.';
+
+  @override
+  String apiSyncPartialImport(String imported, String reason) {
+    return '$imported. $reason';
+  }
 }

@@ -566,7 +566,7 @@
   "stravaApiImportToggle": "Trainings aus Strava importieren",
   "stravaApiClientIdLabel": "Strava client id",
   "stravaApiClientSecretLabel": "Strava client secret",
-  "stravaApiSyncLimitLabel": "Trainings pro Sync",
+  "apiSyncLimitLabel": "Trainings pro Sync",
   "stravaApiConnectStatusDisconnected": "Nein",
   "stravaApiConnectStatusConnected": "OK",
   "stravaApiConnectStatusFailed": "Fehler",
@@ -580,14 +580,16 @@
       "message": { "type": "String" }
     }
   },
-  "stravaApiSyncing": "Synchronisiere…",
-  "stravaApiImported": "{count} Trainings importiert",
-  "@stravaApiImported": {
+  "workoutSync": "Trainings synchronisieren",
+  "workoutSyncProgress": "Trainings aus {service} werden synchronisiert…",
+  "workoutSyncResult": "{service} — {message}",
+  "apiSyncImported": "{count} Trainings importiert",
+  "@apiSyncImported": {
     "placeholders": {
       "count": { "type": "int" }
     }
   },
-  "stravaApiNoNewWorkouts": "Keine neuen Trainings gefunden",
+  "apiSyncNoNewWorkouts": "Keine neuen Trainings gefunden",
   "stravaApiNotConnected": "Zuerst auf dem Integrationsbildschirm mit Strava verbinden",
   "stravaApiNotEnabled": "Strava-API-Import auf dem Integrationsbildschirm aktivieren",
   "stravaApiAuthFailed": "Strava-Authentifizierung fehlgeschlagen",
@@ -688,5 +690,19 @@
   },
   "patFailedToLoad": "Token konnten nicht geladen werden",
   "patFailedToCreate": "Token konnte nicht erstellt werden",
-  "patFailedToRevoke": "Token konnte nicht widerrufen werden"
+  "patFailedToRevoke": "Token konnte nicht widerrufen werden",
+  "garminImportToggle": "Workouts aus Garmin importieren",
+  "garminGetKey": "Persönlichen Garmin-API-Schlüssel erstellen",
+  "garminPersonalKey": "Persönlicher API-Schlüssel",
+  "garminConnected": "Garmin verbunden",
+  "garminDisconnected": "Garmin getrennt",
+  "garminConnect": "Verbinden",
+  "garminDisconnect": "Trennen",
+  "garminKeyRejected": "Garmin hat den Schlüssel abgelehnt oder der Zugriff ist abgelaufen. Geben Sie zum Verbinden einen gültigen persönlichen API-Schlüssel ein.",
+  "garminRateLimited": "Garmin begrenzt die Anfragen. Versuchen Sie es später erneut.",
+  "garminTrackFailed": "Die Garmin-Originaldatei konnte nicht gelesen werden. Versuchen Sie erneut zu synchronisieren.",
+  "garminStorageFailed": "Auf die Garmin-Einstellungen auf diesem Gerät konnte nicht zugegriffen werden.",
+  "garminUploadFailed": "Der Garmin-Import auf dem Grom-Server konnte nicht abgeschlossen werden. Versuchen Sie erneut zu synchronisieren.",
+  "garminRequestFailed": "Die Garmin-Anfrage konnte nicht abgeschlossen werden. Versuchen Sie es erneut.",
+  "apiSyncPartialImport": "{imported}. {reason}"
 }

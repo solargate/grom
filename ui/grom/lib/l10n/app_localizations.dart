@@ -2278,11 +2278,11 @@ abstract class AppLocalizations {
   /// **'Strava client secret'**
   String get stravaApiClientSecretLabel;
 
-  /// No description provided for @stravaApiSyncLimitLabel.
+  /// No description provided for @apiSyncLimitLabel.
   ///
   /// In en, this message translates to:
   /// **'Workouts per sync'**
-  String get stravaApiSyncLimitLabel;
+  String get apiSyncLimitLabel;
 
   /// No description provided for @stravaApiConnectStatusDisconnected.
   ///
@@ -2332,23 +2332,35 @@ abstract class AppLocalizations {
   /// **'Strava connect failed: {message}'**
   String stravaApiConnectError(String message);
 
-  /// No description provided for @stravaApiSyncing.
+  /// No description provided for @workoutSync.
   ///
   /// In en, this message translates to:
-  /// **'Synchronizing…'**
-  String get stravaApiSyncing;
+  /// **'Sync workouts'**
+  String get workoutSync;
 
-  /// No description provided for @stravaApiImported.
+  /// No description provided for @workoutSyncProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing workouts from {service}…'**
+  String workoutSyncProgress(String service);
+
+  /// No description provided for @workoutSyncResult.
+  ///
+  /// In en, this message translates to:
+  /// **'{service} — {message}'**
+  String workoutSyncResult(String service, String message);
+
+  /// No description provided for @apiSyncImported.
   ///
   /// In en, this message translates to:
   /// **'Imported {count} workouts'**
-  String stravaApiImported(int count);
+  String apiSyncImported(int count);
 
-  /// No description provided for @stravaApiNoNewWorkouts.
+  /// No description provided for @apiSyncNoNewWorkouts.
   ///
   /// In en, this message translates to:
   /// **'No new workouts found'**
-  String get stravaApiNoNewWorkouts;
+  String get apiSyncNoNewWorkouts;
 
   /// No description provided for @stravaApiNotConnected.
   ///
@@ -2674,6 +2686,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to revoke token'**
   String get patFailedToRevoke;
+
+  /// No description provided for @garminImportToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import workouts from Garmin'**
+  String get garminImportToggle;
+
+  /// No description provided for @garminGetKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a Garmin Personal API key'**
+  String get garminGetKey;
+
+  /// No description provided for @garminPersonalKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal API key'**
+  String get garminPersonalKey;
+
+  /// No description provided for @garminConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Garmin connected'**
+  String get garminConnected;
+
+  /// No description provided for @garminDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Garmin disconnected'**
+  String get garminDisconnected;
+
+  /// No description provided for @garminConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get garminConnect;
+
+  /// No description provided for @garminDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get garminDisconnect;
+
+  /// No description provided for @garminKeyRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Garmin rejected the key or access has expired. Enter a valid personal API key to connect.'**
+  String get garminKeyRejected;
+
+  /// No description provided for @garminRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Garmin is limiting requests. Try again later.'**
+  String get garminRateLimited;
+
+  /// No description provided for @garminTrackFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The original Garmin file could not be read. Try syncing again.'**
+  String get garminTrackFailed;
+
+  /// No description provided for @garminStorageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not access the Garmin settings on this device.'**
+  String get garminStorageFailed;
+
+  /// No description provided for @garminUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete the Garmin import on the Grom server. Try syncing again.'**
+  String get garminUploadFailed;
+
+  /// No description provided for @garminRequestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete the Garmin request. Try again.'**
+  String get garminRequestFailed;
+
+  /// No description provided for @apiSyncPartialImport.
+  ///
+  /// In en, this message translates to:
+  /// **'{imported}. {reason}'**
+  String apiSyncPartialImport(String imported, String reason);
 }
 
 class _AppLocalizationsDelegate

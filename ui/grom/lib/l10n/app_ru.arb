@@ -566,7 +566,7 @@
   "stravaApiImportToggle": "Импорт тренировок из Strava",
   "stravaApiClientIdLabel": "Strava client id",
   "stravaApiClientSecretLabel": "Strava client secret",
-  "stravaApiSyncLimitLabel": "Тренировок за sync",
+  "apiSyncLimitLabel": "Тренировок за sync",
   "stravaApiConnectStatusDisconnected": "Нет",
   "stravaApiConnectStatusConnected": "OK",
   "stravaApiConnectStatusFailed": "Ошибка",
@@ -580,14 +580,16 @@
       "message": { "type": "String" }
     }
   },
-  "stravaApiSyncing": "Синхронизация…",
-  "stravaApiImported": "Импортировано тренировок: {count}",
-  "@stravaApiImported": {
+  "workoutSync": "Синхронизировать тренировки",
+  "workoutSyncProgress": "Синхронизация тренировок из {service}…",
+  "workoutSyncResult": "{service} — {message}",
+  "apiSyncImported": "Импортировано тренировок: {count}",
+  "@apiSyncImported": {
     "placeholders": {
       "count": { "type": "int" }
     }
   },
-  "stravaApiNoNewWorkouts": "Новых тренировок не найдено",
+  "apiSyncNoNewWorkouts": "Новых тренировок не найдено",
   "stravaApiNotConnected": "Сначала подключите Strava на экране «Интеграция»",
   "stravaApiNotEnabled": "Включите импорт через Strava API на экране «Интеграция»",
   "stravaApiAuthFailed": "Ошибка аутентификации Strava",
@@ -688,5 +690,19 @@
   },
   "patFailedToLoad": "Не удалось загрузить токены",
   "patFailedToCreate": "Не удалось создать токен",
-  "patFailedToRevoke": "Не удалось отозвать токен"
+  "patFailedToRevoke": "Не удалось отозвать токен",
+  "garminImportToggle": "Импорт тренировок из Garmin",
+  "garminGetKey": "Получить персональный ключ Garmin API",
+  "garminPersonalKey": "Персональный ключ API",
+  "garminConnected": "Garmin подключён",
+  "garminDisconnected": "Garmin не подключён",
+  "garminConnect": "Подключить",
+  "garminDisconnect": "Отключить",
+  "garminKeyRejected": "Garmin отклонил ключ или срок доступа истёк. Для подключения введите действующий персональный ключ API.",
+  "garminRateLimited": "Garmin ограничил число запросов. Повторите попытку позже.",
+  "garminTrackFailed": "Не удалось прочитать исходный файл Garmin. Повторите синхронизацию.",
+  "garminStorageFailed": "Не удалось получить доступ к настройкам Garmin на этом устройстве.",
+  "garminUploadFailed": "Не удалось завершить импорт Garmin на сервере Grom. Повторите синхронизацию.",
+  "garminRequestFailed": "Не удалось выполнить запрос к Garmin. Повторите попытку.",
+  "apiSyncPartialImport": "{imported}. {reason}"
 }

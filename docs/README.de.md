@@ -18,6 +18,7 @@ Der Server ist eine einzelne Go-Binary; der Flutter-Client erscheint als eingebe
 - **Kommentare** — eigene und fremde Aktivitäten kommentieren (hinzufügen/auflisten/löschen); föderierte `Create`/`Delete` Note bei aktiviertem ActivityPub
 - **Föderation** — optionales ActivityPub, damit Instanzen sich netzwerkweit folgen können
 - **Strava-Import** — Massenimport eines Strava-Datenexport-ZIP; unter Android optional Sync neuer Aktivitäten über die eigene Strava-API-App
+- **Garmin-Import** — aktuelle öffentliche Garmin-Connect-Aktivitäten unter Android mit eigenem persönlichem API-Schlüssel synchronisieren
 - **Tracks importieren** — Multi-Select GPX/FIT über den System-Dateidialog (Web und Android)
 - **API-Token** — persönliche Zugriffstoken mit Scopes (`grom_pat_…`) für Workouts und Ausrüstung
 - **Clients** — dieselbe Flutter-UI im Browser (vom Server ausgeliefert) und als Android-APK
@@ -49,6 +50,7 @@ Tour durch die Bildschirme: [Benutzerüberblick](user/overview.md). Installieren
 | Grom im Browser nutzen (gleiche UI wie Android) | Basis-URL des Servers nach der [Installation](admin/install.md) öffnen; siehe [Benutzerüberblick](user/overview.md) |
 | Einen Strava-Export importieren (UI + Importverhalten) | [Strava-Massenimport](integrations/strava-bulk-import.md) |
 | Aktuelle Strava-Aktivitäten per API synchronisieren (Android, eigene Credentials) | [Strava-API-Import](integrations/strava-api-import.md) |
+| Öffentliche Garmin-Connect-Aktivitäten unter Android importieren | [Garmin-Connect-Import](integrations/garmin-api-import.md) |
 | GPX/FIT-Tracks über den System-Dateidialog importieren | [Tracks importieren](integrations/import-tracks.md) |
 | API-Token für Skripte und externe Apps erstellen | [Grom-API-Token](user/grom-api-tokens.md) |
 | Mein Konto löschen | [Grom-Konto löschen](user/delete-account.md) |

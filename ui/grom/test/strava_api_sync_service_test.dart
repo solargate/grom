@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grom/api_request.dart';
+import 'package:grom/auth_storage.dart';
 import 'package:grom/server_storage.dart';
 import 'package:grom/services/strava_api_auth.dart';
 import 'package:grom/services/strava_api_client.dart';
@@ -84,6 +85,40 @@ void main() {
 
   tearDown(() async {
     await ServerStorage.clear();
+  });
+
+  test('an expired Grom session during upload aborts the Strava batch',
+      () async {
+    await _seedConnectedPrefs();
+    await AuthStorage.saveToken('grom-jwt');
+    final lookedUp = <String>[];
+    final service = StravaApiSyncService.forTesting(
+      api: ApiRequest(client: MockClient((request) async {
+        if (request.method == 'GET') {
+          lookedUp.add(request.url.queryParameters['id']!);
+          return http.Response('{"exists":false}', 200);
+        }
+        return http.Response('{"error":"unauthorized"}', 401);
+      })),
+      auth: StravaApiAuth(httpClient: MockClient((_) async {
+        fail('token refresh should not be needed');
+      })),
+      client: StravaApiClient(httpClient: MockClient((request) async {
+        if (request.url.path.endsWith('/athlete/activities')) {
+          return http.Response(
+              jsonEncode([_activityJson(2), _activityJson(1)]), 200);
+        }
+        return http.Response('[]', 404);
+      })),
+      tokenProvider: AuthStorage.getToken,
+    );
+    await service.loadFromStorage();
+
+    final result = await service.syncWorkouts();
+
+    expect(result.kind, StravaApiSyncResultKind.cancelled);
+    expect(lookedUp, ['2']);
+    expect(await AuthStorage.getToken(), isNull);
   });
 
   test('sync stops at first already-imported activity', () async {
@@ -302,18 +337,18 @@ void main() {
           'distance': body.contains('name="distance"') && body.contains('2000')
               ? 'yes'
               : 'no',
-          'duration': body.contains('name="duration_seconds"') &&
-                  body.contains('600')
-              ? 'yes'
-              : 'no',
+          'duration':
+              body.contains('name="duration_seconds"') && body.contains('600')
+                  ? 'yes'
+                  : 'no',
           'duration_total': body.contains('name="duration_total_seconds"') &&
                   body.contains('620')
               ? 'yes'
               : 'no',
-          'elevation_gain': body.contains('name="elevation_gain"') &&
-                  body.contains('516')
-              ? 'yes'
-              : 'no',
+          'elevation_gain':
+              body.contains('name="elevation_gain"') && body.contains('516')
+                  ? 'yes'
+                  : 'no',
           'elevation_low':
               body.contains('name="elevation_low"') && body.contains('10')
                   ? 'yes'
@@ -414,10 +449,10 @@ void main() {
           'distance': body.contains('name="distance"') && body.contains('2000')
               ? 'yes'
               : 'no',
-          'elevation_gain': body.contains('name="elevation_gain"') &&
-                  body.contains('516')
-              ? 'yes'
-              : 'no',
+          'elevation_gain':
+              body.contains('name="elevation_gain"') && body.contains('516')
+                  ? 'yes'
+                  : 'no',
           'elevation_low':
               body.contains('name="elevation_low"') && body.contains('10')
                   ? 'yes'
@@ -513,8 +548,7 @@ void main() {
         ).firstMatch(body);
         createFields = {
           'elevation_gain_value': elevGainMatch?.group(1) ?? '',
-          'elevation_low':
-              body.contains('name="elevation_low"') ? 'yes' : 'no',
+          'elevation_low': body.contains('name="elevation_low"') ? 'yes' : 'no',
           'elevation_high':
               body.contains('name="elevation_high"') ? 'yes' : 'no',
         };
@@ -582,10 +616,10 @@ void main() {
         // Multipart: inspect body for external id field markers.
         final body = latin1.decode(request.bodyBytes, allowInvalid: true);
         createFields = {
-          'has_track': body.contains('filename="track"') ||
-                  body.contains('name="track"')
-              ? 'yes'
-              : 'no',
+          'has_track':
+              body.contains('filename="track"') || body.contains('name="track"')
+                  ? 'yes'
+                  : 'no',
           'external': body.contains('strava') ? 'yes' : 'no',
           'device': body.contains('Garmin Edge 530') ? 'yes' : 'no',
         };
@@ -859,9 +893,8 @@ void main() {
           'hr_avg': body.contains('heart_rate_avg') && body.contains('122')
               ? 'yes'
               : 'no',
-          'calories': body.contains('calories') && body.contains('300')
-              ? 'yes'
-              : 'no',
+          'calories':
+              body.contains('calories') && body.contains('300') ? 'yes' : 'no',
         };
         return http.Response(
           jsonEncode(_workoutJson('w1')),

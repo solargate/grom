@@ -18,6 +18,7 @@ The server is a single Go binary; the Flutter client ships as an embedded web UI
 - **Workout comments** — comment on own or others’ activities (add/list/delete); federated `Create`/`Delete` Note when ActivityPub is enabled
 - **Federation** — optional ActivityPub so instances can follow each other across the network
 - **Strava import** — bulk-import a Strava data export ZIP; on Android, optional BYO Strava API sync for recent activities
+- **Garmin import** — sync recent public Garmin Connect activities on Android with your own Personal API key
 - **Import tracks** — multi-select GPX/FIT via the system file picker (web and Android)
 - **API tokens** — scoped personal access tokens (`grom_pat_…`) for workouts and equipment
 - **Clients** — same Flutter UI in the browser (served by the server) and as an Android APK
@@ -49,6 +50,7 @@ Screen-by-screen tour: [User overview](user/overview.md). Install and run: [Inst
 | Use Grom in a browser (same UI as Android) | Open the server base URL after [install](admin/install.md); see [User overview](user/overview.md) |
 | Import a Strava export (UI + how import works) | [Strava bulk import](integrations/strava-bulk-import.md) |
 | Sync recent Strava activities via API (Android, BYO credentials) | [Strava API import](integrations/strava-api-import.md) |
+| Import public Garmin Connect activities on Android | [Garmin Connect import](integrations/garmin-api-import.md) |
 | Import GPX/FIT tracks via the system file picker | [Import tracks](integrations/import-tracks.md) |
 | Create API tokens for scripts and external apps | [Grom API tokens](user/grom-api-tokens.md) |
 | Delete my account | [Delete your Grom account](user/delete-account.md) |

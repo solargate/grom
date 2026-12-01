@@ -1220,7 +1220,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get stravaApiClientSecretLabel => 'Strava client secret';
 
   @override
-  String get stravaApiSyncLimitLabel => 'Trainings pro Sync';
+  String get apiSyncLimitLabel => 'Trainings pro Sync';
 
   @override
   String get stravaApiConnectStatusDisconnected => 'Nein';
@@ -1251,15 +1251,25 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get stravaApiSyncing => 'Synchronisiere…';
+  String get workoutSync => 'Trainings synchronisieren';
 
   @override
-  String stravaApiImported(int count) {
+  String workoutSyncProgress(String service) {
+    return 'Trainings aus $service werden synchronisiert…';
+  }
+
+  @override
+  String workoutSyncResult(String service, String message) {
+    return '$service — $message';
+  }
+
+  @override
+  String apiSyncImported(int count) {
     return '$count Trainings importiert';
   }
 
   @override
-  String get stravaApiNoNewWorkouts => 'Keine neuen Trainings gefunden';
+  String get apiSyncNoNewWorkouts => 'Keine neuen Trainings gefunden';
 
   @override
   String get stravaApiNotConnected =>
@@ -1448,4 +1458,54 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get patFailedToRevoke => 'Token konnte nicht widerrufen werden';
+
+  @override
+  String get garminImportToggle => 'Workouts aus Garmin importieren';
+
+  @override
+  String get garminGetKey => 'Persönlichen Garmin-API-Schlüssel erstellen';
+
+  @override
+  String get garminPersonalKey => 'Persönlicher API-Schlüssel';
+
+  @override
+  String get garminConnected => 'Garmin verbunden';
+
+  @override
+  String get garminDisconnected => 'Garmin getrennt';
+
+  @override
+  String get garminConnect => 'Verbinden';
+
+  @override
+  String get garminDisconnect => 'Trennen';
+
+  @override
+  String get garminKeyRejected =>
+      'Garmin hat den Schlüssel abgelehnt oder der Zugriff ist abgelaufen. Geben Sie zum Verbinden einen gültigen persönlichen API-Schlüssel ein.';
+
+  @override
+  String get garminRateLimited =>
+      'Garmin begrenzt die Anfragen. Versuchen Sie es später erneut.';
+
+  @override
+  String get garminTrackFailed =>
+      'Die Garmin-Originaldatei konnte nicht gelesen werden. Versuchen Sie erneut zu synchronisieren.';
+
+  @override
+  String get garminStorageFailed =>
+      'Auf die Garmin-Einstellungen auf diesem Gerät konnte nicht zugegriffen werden.';
+
+  @override
+  String get garminUploadFailed =>
+      'Der Garmin-Import auf dem Grom-Server konnte nicht abgeschlossen werden. Versuchen Sie erneut zu synchronisieren.';
+
+  @override
+  String get garminRequestFailed =>
+      'Die Garmin-Anfrage konnte nicht abgeschlossen werden. Versuchen Sie es erneut.';
+
+  @override
+  String apiSyncPartialImport(String imported, String reason) {
+    return '$imported. $reason';
+  }
 }

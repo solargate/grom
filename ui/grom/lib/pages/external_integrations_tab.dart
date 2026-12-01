@@ -7,15 +7,18 @@ import 'package:grom/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../services/device_track_import_service.dart';
+import '../services/garmin_sync_service.dart';
 import '../services/strava_api_auth.dart';
 import '../services/strava_api_constants.dart';
 import '../services/strava_api_sync_service.dart';
 import '../services/strava_import_service.dart';
+import '../widgets/garmin_settings_section.dart';
 import 'about_page_url.dart' if (dart.library.html) 'about_page_url_web.dart';
 
 class ExternalIntegrationsTab extends StatefulWidget {
-  const ExternalIntegrationsTab({super.key, this.onWorkoutsImported});
+  const ExternalIntegrationsTab({super.key, this.garmin, this.onWorkoutsImported});
 
+  final GarminSyncService? garmin;
   /// Called when device track import created at least one workout.
   final VoidCallback? onWorkoutsImported;
 
@@ -316,7 +319,7 @@ class _ExternalIntegrationsTabState extends State<ExternalIntegrationsTab> {
             focusNode: _syncLimitFocus,
             enabled: !busy,
             decoration: InputDecoration(
-              labelText: l10n.stravaApiSyncLimitLabel,
+              labelText: l10n.apiSyncLimitLabel,
               border: const OutlineInputBorder(),
             ),
             keyboardType: TextInputType.number,
@@ -365,6 +368,8 @@ class _ExternalIntegrationsTabState extends State<ExternalIntegrationsTab> {
       padding: const EdgeInsets.all(24),
       children: [
         _buildImportTracksSection(l10n, theme),
+        if (_isAndroid && widget.garmin != null)
+          GarminSettingsSection(service: widget.garmin!),
         Text(
           l10n.strava,
           style: theme.textTheme.titleLarge,

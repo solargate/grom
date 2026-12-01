@@ -20,10 +20,10 @@ Neue Strava-Apps starten im Single-Player-Modus (nur der App-Besitzer kann autor
 2. **Trainings aus Strava importieren** aktivieren.
 3. Client ID, Client Secret und optional **Trainings pro Sync** eingeben (Standard **10**, max. **200**).
 4. **Connect with Strava** tippen, Scope `activity:read` erteilen, Status **OK** prüfen.
-5. Auf **Start** das Sync-Symbol in der App-Leiste tippen (wie früher bei Health Sync).
+5. Tippen Sie auf **Start** in der App-Leiste auf **Trainings synchronisieren**. Die Schaltfläche synchronisiert alle aktivierten Quellen und zeigt das Ergebnis für jede Quelle an.
 6. Dialog „Synchronisiere…“, danach Snackbar mit Importanzahl (oder keine neuen Trainings).
 
-Umschalter aus = Sync-Button ausgeblendet; Credentials/Tokens bleiben. Logout aus Grom löscht sie ebenfalls nicht.
+Wenn Strava deaktiviert ist, wird es bei der Synchronisierung auf der Startseite übersprungen. Zugangsdaten und Tokens bleiben auch nach der Abmeldung von Grom auf dem Gerät.
 
 ## Sync-Regeln
 
