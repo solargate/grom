@@ -2278,11 +2278,11 @@ abstract class AppLocalizations {
   /// **'Strava client secret'**
   String get stravaApiClientSecretLabel;
 
-  /// No description provided for @stravaApiSyncLimitLabel.
+  /// No description provided for @apiSyncLimitLabel.
   ///
   /// In en, this message translates to:
   /// **'Workouts per sync'**
-  String get stravaApiSyncLimitLabel;
+  String get apiSyncLimitLabel;
 
   /// No description provided for @stravaApiConnectStatusDisconnected.
   ///
@@ -2338,17 +2338,17 @@ abstract class AppLocalizations {
   /// **'Synchronizing…'**
   String get stravaApiSyncing;
 
-  /// No description provided for @stravaApiImported.
+  /// No description provided for @apiSyncImported.
   ///
   /// In en, this message translates to:
   /// **'Imported {count} workouts'**
-  String stravaApiImported(int count);
+  String apiSyncImported(int count);
 
-  /// No description provided for @stravaApiNoNewWorkouts.
+  /// No description provided for @apiSyncNoNewWorkouts.
   ///
   /// In en, this message translates to:
   /// **'No new workouts found'**
-  String get stravaApiNoNewWorkouts;
+  String get apiSyncNoNewWorkouts;
 
   /// No description provided for @stravaApiNotConnected.
   ///
@@ -2681,12 +2681,6 @@ abstract class AppLocalizations {
   /// **'Import workouts from Garmin'**
   String get garminImportToggle;
 
-  /// No description provided for @garminVisibilityInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Grom imports public Garmin activities. Original tracks can contain precise locations. Imported workouts follow your Grom server’s sharing and federation settings.'**
-  String get garminVisibilityInfo;
-
   /// No description provided for @garminGetKey.
   ///
   /// In en, this message translates to:
@@ -2698,12 +2692,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Personal API key'**
   String get garminPersonalKey;
-
-  /// No description provided for @garminSyncLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent activities to check (1–200)'**
-  String get garminSyncLimit;
 
   /// No description provided for @garminConnected.
   ///
@@ -2777,17 +2765,11 @@ abstract class AppLocalizations {
   /// **'Syncing workouts from Garmin…'**
   String get garminSyncing;
 
-  /// No description provided for @garminNoWorkouts.
+  /// No description provided for @garminPartialImport.
   ///
   /// In en, this message translates to:
-  /// **'Garmin returned no new workouts.'**
-  String get garminNoWorkouts;
-
-  /// No description provided for @garminSyncResult.
-  ///
-  /// In en, this message translates to:
-  /// **'Garmin imported {created} workouts, including {summaries} without a track. Skipped {skipped}.'**
-  String garminSyncResult(int created, int skipped, int summaries);
+  /// **'{imported}. {reason}'**
+  String garminPartialImport(String imported, String reason);
 }
 
 class _AppLocalizationsDelegate

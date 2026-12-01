@@ -566,7 +566,7 @@
   "stravaApiImportToggle": "Импорт тренировок из Strava",
   "stravaApiClientIdLabel": "Strava client id",
   "stravaApiClientSecretLabel": "Strava client secret",
-  "stravaApiSyncLimitLabel": "Тренировок за sync",
+  "apiSyncLimitLabel": "Тренировок за sync",
   "stravaApiConnectStatusDisconnected": "Нет",
   "stravaApiConnectStatusConnected": "OK",
   "stravaApiConnectStatusFailed": "Ошибка",
@@ -581,13 +581,13 @@
     }
   },
   "stravaApiSyncing": "Синхронизация…",
-  "stravaApiImported": "Импортировано тренировок: {count}",
-  "@stravaApiImported": {
+  "apiSyncImported": "Импортировано тренировок: {count}",
+  "@apiSyncImported": {
     "placeholders": {
       "count": { "type": "int" }
     }
   },
-  "stravaApiNoNewWorkouts": "Новых тренировок не найдено",
+  "apiSyncNoNewWorkouts": "Новых тренировок не найдено",
   "stravaApiNotConnected": "Сначала подключите Strava на экране «Интеграция»",
   "stravaApiNotEnabled": "Включите импорт через Strava API на экране «Интеграция»",
   "stravaApiAuthFailed": "Ошибка аутентификации Strava",
@@ -689,11 +689,9 @@
   "patFailedToLoad": "Не удалось загрузить токены",
   "patFailedToCreate": "Не удалось создать токен",
   "patFailedToRevoke": "Не удалось отозвать токен",
-  "garminImportToggle": "Импортировать тренировки из Garmin",
-  "garminVisibilityInfo": "Grom импортирует публичные тренировки Garmin. Исходный трек может содержать точные координаты. Импортированные тренировки доступны по правилам видимости и федерации вашего сервера Grom.",
+  "garminImportToggle": "Импорт тренировок из Garmin",
   "garminGetKey": "Получить персональный ключ Garmin API",
   "garminPersonalKey": "Персональный ключ API",
-  "garminSyncLimit": "Проверять последние тренировки (1–200)",
   "garminConnected": "Garmin подключён",
   "garminDisconnected": "Garmin не подключён",
   "garminConnect": "Подключить",
@@ -706,6 +704,5 @@
   "garminRequestFailed": "Не удалось выполнить запрос к Garmin. Повторите попытку.",
   "garminSync": "Синхронизировать Garmin",
   "garminSyncing": "Синхронизация тренировок из Garmin…",
-  "garminNoWorkouts": "В Garmin нет новых тренировок для импорта.",
-  "garminSyncResult": "Импортировано из Garmin: {created}, из них без трека: {summaries}. Пропущено: {skipped}."
+  "garminPartialImport": "{imported}. {reason}"
 }

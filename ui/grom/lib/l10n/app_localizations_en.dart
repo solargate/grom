@@ -1198,7 +1198,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stravaApiClientSecretLabel => 'Strava client secret';
 
   @override
-  String get stravaApiSyncLimitLabel => 'Workouts per sync';
+  String get apiSyncLimitLabel => 'Workouts per sync';
 
   @override
   String get stravaApiConnectStatusDisconnected => 'No';
@@ -1232,12 +1232,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stravaApiSyncing => 'Synchronizing…';
 
   @override
-  String stravaApiImported(int count) {
+  String apiSyncImported(int count) {
     return 'Imported $count workouts';
   }
 
   @override
-  String get stravaApiNoNewWorkouts => 'No new workouts found';
+  String get apiSyncNoNewWorkouts => 'No new workouts found';
 
   @override
   String get stravaApiNotConnected =>
@@ -1431,17 +1431,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get garminImportToggle => 'Import workouts from Garmin';
 
   @override
-  String get garminVisibilityInfo =>
-      'Grom imports public Garmin activities. Original tracks can contain precise locations. Imported workouts follow your Grom server’s sharing and federation settings.';
-
-  @override
   String get garminGetKey => 'Get a Garmin Personal API key';
 
   @override
   String get garminPersonalKey => 'Personal API key';
-
-  @override
-  String get garminSyncLimit => 'Recent activities to check (1–200)';
 
   @override
   String get garminConnected => 'Garmin connected';
@@ -1486,10 +1479,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get garminSyncing => 'Syncing workouts from Garmin…';
 
   @override
-  String get garminNoWorkouts => 'Garmin returned no new workouts.';
-
-  @override
-  String garminSyncResult(int created, int skipped, int summaries) {
-    return 'Garmin imported $created workouts, including $summaries without a track. Skipped $skipped.';
+  String garminPartialImport(String imported, String reason) {
+    return '$imported. $reason';
   }
 }

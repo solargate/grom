@@ -1205,7 +1205,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stravaApiClientSecretLabel => 'Strava client secret';
 
   @override
-  String get stravaApiSyncLimitLabel => 'Тренировок за sync';
+  String get apiSyncLimitLabel => 'Тренировок за sync';
 
   @override
   String get stravaApiConnectStatusDisconnected => 'Нет';
@@ -1239,12 +1239,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stravaApiSyncing => 'Синхронизация…';
 
   @override
-  String stravaApiImported(int count) {
+  String apiSyncImported(int count) {
     return 'Импортировано тренировок: $count';
   }
 
   @override
-  String get stravaApiNoNewWorkouts => 'Новых тренировок не найдено';
+  String get apiSyncNoNewWorkouts => 'Новых тренировок не найдено';
 
   @override
   String get stravaApiNotConnected =>
@@ -1435,20 +1435,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get patFailedToRevoke => 'Не удалось отозвать токен';
 
   @override
-  String get garminImportToggle => 'Импортировать тренировки из Garmin';
-
-  @override
-  String get garminVisibilityInfo =>
-      'Grom импортирует публичные тренировки Garmin. Исходный трек может содержать точные координаты. Импортированные тренировки доступны по правилам видимости и федерации вашего сервера Grom.';
+  String get garminImportToggle => 'Импорт тренировок из Garmin';
 
   @override
   String get garminGetKey => 'Получить персональный ключ Garmin API';
 
   @override
   String get garminPersonalKey => 'Персональный ключ API';
-
-  @override
-  String get garminSyncLimit => 'Проверять последние тренировки (1–200)';
 
   @override
   String get garminConnected => 'Garmin подключён';
@@ -1493,10 +1486,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get garminSyncing => 'Синхронизация тренировок из Garmin…';
 
   @override
-  String get garminNoWorkouts => 'В Garmin нет новых тренировок для импорта.';
-
-  @override
-  String garminSyncResult(int created, int skipped, int summaries) {
-    return 'Импортировано из Garmin: $created, из них без трека: $summaries. Пропущено: $skipped.';
+  String garminPartialImport(String imported, String reason) {
+    return '$imported. $reason';
   }
 }

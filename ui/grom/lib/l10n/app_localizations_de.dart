@@ -1220,7 +1220,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get stravaApiClientSecretLabel => 'Strava client secret';
 
   @override
-  String get stravaApiSyncLimitLabel => 'Trainings pro Sync';
+  String get apiSyncLimitLabel => 'Trainings pro Sync';
 
   @override
   String get stravaApiConnectStatusDisconnected => 'Nein';
@@ -1254,12 +1254,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get stravaApiSyncing => 'Synchronisiere…';
 
   @override
-  String stravaApiImported(int count) {
+  String apiSyncImported(int count) {
     return '$count Trainings importiert';
   }
 
   @override
-  String get stravaApiNoNewWorkouts => 'Keine neuen Trainings gefunden';
+  String get apiSyncNoNewWorkouts => 'Keine neuen Trainings gefunden';
 
   @override
   String get stravaApiNotConnected =>
@@ -1453,17 +1453,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get garminImportToggle => 'Workouts aus Garmin importieren';
 
   @override
-  String get garminVisibilityInfo =>
-      'Grom importiert öffentliche Garmin-Aktivitäten. Originaltracks können genaue Standortdaten enthalten. Für importierte Workouts gelten die Freigabe- und Föderationseinstellungen Ihres Grom-Servers.';
-
-  @override
   String get garminGetKey => 'Persönlichen Garmin-API-Schlüssel erstellen';
 
   @override
   String get garminPersonalKey => 'Persönlicher API-Schlüssel';
-
-  @override
-  String get garminSyncLimit => 'Anzahl der neuesten Aktivitäten (1–200)';
 
   @override
   String get garminConnected => 'Garmin verbunden';
@@ -1508,10 +1501,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get garminSyncing => 'Workouts werden von Garmin synchronisiert…';
 
   @override
-  String get garminNoWorkouts => 'Garmin hat keine neuen Workouts geliefert.';
-
-  @override
-  String garminSyncResult(int created, int skipped, int summaries) {
-    return 'Aus Garmin importierte Workouts: $created, davon ohne Track: $summaries. Übersprungen: $skipped.';
+  String garminPartialImport(String imported, String reason) {
+    return '$imported. $reason';
   }
 }

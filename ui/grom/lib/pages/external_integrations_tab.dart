@@ -319,7 +319,7 @@ class _ExternalIntegrationsTabState extends State<ExternalIntegrationsTab> {
             focusNode: _syncLimitFocus,
             enabled: !busy,
             decoration: InputDecoration(
-              labelText: l10n.stravaApiSyncLimitLabel,
+              labelText: l10n.apiSyncLimitLabel,
               border: const OutlineInputBorder(),
             ),
             keyboardType: TextInputType.number,

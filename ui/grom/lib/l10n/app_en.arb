@@ -577,7 +577,7 @@
   "stravaApiImportToggle": "Import workouts from Strava",
   "stravaApiClientIdLabel": "Strava client id",
   "stravaApiClientSecretLabel": "Strava client secret",
-  "stravaApiSyncLimitLabel": "Workouts per sync",
+  "apiSyncLimitLabel": "Workouts per sync",
   "stravaApiConnectStatusDisconnected": "No",
   "stravaApiConnectStatusConnected": "OK",
   "stravaApiConnectStatusFailed": "Error",
@@ -592,13 +592,13 @@
     }
   },
   "stravaApiSyncing": "Synchronizing…",
-  "stravaApiImported": "Imported {count} workouts",
-  "@stravaApiImported": {
+  "apiSyncImported": "Imported {count} workouts",
+  "@apiSyncImported": {
     "placeholders": {
       "count": { "type": "int" }
     }
   },
-  "stravaApiNoNewWorkouts": "No new workouts found",
+  "apiSyncNoNewWorkouts": "No new workouts found",
   "stravaApiNotConnected": "Connect with Strava on the Integration screen first",
   "stravaApiNotEnabled": "Enable Strava API import on the Integration screen",
   "stravaApiAuthFailed": "Strava authentication failed",
@@ -701,10 +701,8 @@
   "patFailedToCreate": "Failed to create token",
   "patFailedToRevoke": "Failed to revoke token",
   "garminImportToggle": "Import workouts from Garmin",
-  "garminVisibilityInfo": "Grom imports public Garmin activities. Original tracks can contain precise locations. Imported workouts follow your Grom server’s sharing and federation settings.",
   "garminGetKey": "Get a Garmin Personal API key",
   "garminPersonalKey": "Personal API key",
-  "garminSyncLimit": "Recent activities to check (1–200)",
   "garminConnected": "Garmin connected",
   "garminDisconnected": "Garmin disconnected",
   "garminConnect": "Connect",
@@ -717,19 +715,11 @@
   "garminRequestFailed": "Could not complete the Garmin request. Try again.",
   "garminSync": "Sync Garmin",
   "garminSyncing": "Syncing workouts from Garmin…",
-  "garminNoWorkouts": "Garmin returned no new workouts.",
-  "garminSyncResult": "Garmin imported {created} workouts, including {summaries} without a track. Skipped {skipped}.",
-  "@garminSyncResult": {
+  "garminPartialImport": "{imported}. {reason}",
+  "@garminPartialImport": {
     "placeholders": {
-      "created": {
-        "type": "int"
-      },
-      "skipped": {
-        "type": "int"
-      },
-      "summaries": {
-        "type": "int"
-      }
+      "imported": {"type": "String"},
+      "reason": {"type": "String"}
     }
   }
 }

@@ -64,6 +64,8 @@ class GarminSyncService extends ChangeNotifier {
   bool get enabled => _settings.enabled;
   int get limit => _settings.limit;
   bool get connected => _session != null;
+  GarminAccount? get account => _account;
+  String? get savedPersonalKey => _settings.personalKey;
   GarminProblem? get loadProblem => _loadProblem;
 
   GarminApiSession _newSession(String key) {

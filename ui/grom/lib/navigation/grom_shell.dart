@@ -8,6 +8,7 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import '../api_request.dart';
 import '../auth_storage.dart';
+import '../l10n/garmin_messages.dart';
 import '../login.dart';
 import '../models/my_workouts_layout.dart';
 import '../models/workout.dart';
@@ -30,7 +31,6 @@ import '../services/notifications/notification_service.dart';
 import '../services/strava_api_sync_service.dart';
 import '../services/track_recording_service.dart';
 import '../widgets/add_workout_sheet.dart';
-import '../widgets/garmin_settings_section.dart';
 import '../widgets/profile_menu.dart';
 import '../widgets/track_recording_recovery_dialog.dart';
 import '../widgets/workout_detail_menu.dart';
@@ -224,8 +224,8 @@ class _GromShellState extends State<GromShell> {
 
     final message = stravaApiSyncResultSnackBarMessage(
       result,
-      imported: l10n.stravaApiImported,
-      noNewWorkouts: l10n.stravaApiNoNewWorkouts,
+      imported: l10n.apiSyncImported,
+      noNewWorkouts: l10n.apiSyncNoNewWorkouts,
       notConnected: l10n.stravaApiNotConnected,
       notEnabled: l10n.stravaApiNotEnabled,
       authFailed: l10n.stravaApiAuthFailed,
@@ -310,21 +310,11 @@ class _GromShellState extends State<GromShell> {
     final result = await service.syncWorkouts();
     if (!mounted) return;
     if (progress.isActive) navigator.removeRoute(progress);
-    if (result.cancelled) return;
+    final message = garminSyncMessage(AppLocalizations.of(context)!, result);
+    if (message == null) return;
 
     if (result.created > 0) setState(() => _workoutRefreshToken++);
-    final l10n = AppLocalizations.of(context)!;
-    final problem = result.problem;
-    final messages = [
-      if (result.created > 0 || result.skipped > 0)
-        l10n.garminSyncResult(result.created, result.skipped, result.summaries)
-      else if (problem == null)
-        l10n.garminNoWorkouts,
-      if (problem != null) garminProblemMessage(l10n, problem),
-    ];
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(messages.join('\n'))),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Widget? _buildSportFilterHeaderButton() {

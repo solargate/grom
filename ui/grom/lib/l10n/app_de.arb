@@ -566,7 +566,7 @@
   "stravaApiImportToggle": "Trainings aus Strava importieren",
   "stravaApiClientIdLabel": "Strava client id",
   "stravaApiClientSecretLabel": "Strava client secret",
-  "stravaApiSyncLimitLabel": "Trainings pro Sync",
+  "apiSyncLimitLabel": "Trainings pro Sync",
   "stravaApiConnectStatusDisconnected": "Nein",
   "stravaApiConnectStatusConnected": "OK",
   "stravaApiConnectStatusFailed": "Fehler",
@@ -581,13 +581,13 @@
     }
   },
   "stravaApiSyncing": "Synchronisiere…",
-  "stravaApiImported": "{count} Trainings importiert",
-  "@stravaApiImported": {
+  "apiSyncImported": "{count} Trainings importiert",
+  "@apiSyncImported": {
     "placeholders": {
       "count": { "type": "int" }
     }
   },
-  "stravaApiNoNewWorkouts": "Keine neuen Trainings gefunden",
+  "apiSyncNoNewWorkouts": "Keine neuen Trainings gefunden",
   "stravaApiNotConnected": "Zuerst auf dem Integrationsbildschirm mit Strava verbinden",
   "stravaApiNotEnabled": "Strava-API-Import auf dem Integrationsbildschirm aktivieren",
   "stravaApiAuthFailed": "Strava-Authentifizierung fehlgeschlagen",
@@ -690,10 +690,8 @@
   "patFailedToCreate": "Token konnte nicht erstellt werden",
   "patFailedToRevoke": "Token konnte nicht widerrufen werden",
   "garminImportToggle": "Workouts aus Garmin importieren",
-  "garminVisibilityInfo": "Grom importiert öffentliche Garmin-Aktivitäten. Originaltracks können genaue Standortdaten enthalten. Für importierte Workouts gelten die Freigabe- und Föderationseinstellungen Ihres Grom-Servers.",
   "garminGetKey": "Persönlichen Garmin-API-Schlüssel erstellen",
   "garminPersonalKey": "Persönlicher API-Schlüssel",
-  "garminSyncLimit": "Anzahl der neuesten Aktivitäten (1–200)",
   "garminConnected": "Garmin verbunden",
   "garminDisconnected": "Garmin getrennt",
   "garminConnect": "Verbinden",
@@ -706,6 +704,5 @@
   "garminRequestFailed": "Die Garmin-Anfrage konnte nicht abgeschlossen werden. Versuchen Sie es erneut.",
   "garminSync": "Garmin synchronisieren",
   "garminSyncing": "Workouts werden von Garmin synchronisiert…",
-  "garminNoWorkouts": "Garmin hat keine neuen Workouts geliefert.",
-  "garminSyncResult": "Aus Garmin importierte Workouts: {created}, davon ohne Track: {summaries}. Übersprungen: {skipped}."
+  "garminPartialImport": "{imported}. {reason}"
 }
