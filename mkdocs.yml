@@ -48,6 +48,7 @@ nav:
       - Strava bulk import: integrations/strava-bulk-import.md
       - Strava API import: integrations/strava-api-import.md
       - Import tracks: integrations/import-tracks.md
+      - Garmin Connect import: integrations/garmin-api-import.md
   - Privacy Policy: privacy.md
 
 plugins:
@@ -81,6 +82,7 @@ plugins:
             Strava bulk import: Массовый импорт Strava
             Strava API import: Импорт через Strava API
             Import tracks: Импорт треков
+            Garmin Connect import: Импорт Garmin Connect
             Privacy Policy: Политика конфиденциальности
         - locale: de
           name: Deutsch
@@ -102,6 +104,7 @@ plugins:
             Strava bulk import: Strava-Massenimport
             Strava API import: Strava-API-Import
             Import tracks: Tracks importieren
+            Garmin Connect import: Garmin-Connect-Import
             Privacy Policy: Datenschutzrichtlinie
 
 markdown_extensions:

@@ -2674,6 +2674,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to revoke token'**
   String get patFailedToRevoke;
+
+  /// No description provided for @garminImportToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import workouts from Garmin'**
+  String get garminImportToggle;
+
+  /// No description provided for @garminVisibilityInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Grom imports public Garmin activities. Original tracks can contain precise locations. Imported workouts follow your Grom server’s sharing and federation settings.'**
+  String get garminVisibilityInfo;
+
+  /// No description provided for @garminGetKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a Garmin Personal API key'**
+  String get garminGetKey;
+
+  /// No description provided for @garminPersonalKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal API key'**
+  String get garminPersonalKey;
+
+  /// No description provided for @garminSyncLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent activities to check (1–200)'**
+  String get garminSyncLimit;
+
+  /// No description provided for @garminConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Garmin connected'**
+  String get garminConnected;
+
+  /// No description provided for @garminDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Garmin disconnected'**
+  String get garminDisconnected;
+
+  /// No description provided for @garminConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get garminConnect;
+
+  /// No description provided for @garminDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get garminDisconnect;
+
+  /// No description provided for @garminKeyRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Garmin rejected the key or access has expired. Enter a valid personal API key to connect.'**
+  String get garminKeyRejected;
+
+  /// No description provided for @garminRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Garmin is limiting requests. Try again later.'**
+  String get garminRateLimited;
+
+  /// No description provided for @garminTrackFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The original Garmin file could not be read. Try syncing again.'**
+  String get garminTrackFailed;
+
+  /// No description provided for @garminStorageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not access the Garmin settings on this device.'**
+  String get garminStorageFailed;
+
+  /// No description provided for @garminUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete the Garmin import on the Grom server. Try syncing again.'**
+  String get garminUploadFailed;
+
+  /// No description provided for @garminRequestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete the Garmin request. Try again.'**
+  String get garminRequestFailed;
+
+  /// No description provided for @garminSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync Garmin'**
+  String get garminSync;
+
+  /// No description provided for @garminSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing workouts from Garmin…'**
+  String get garminSyncing;
+
+  /// No description provided for @garminNoWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Garmin returned no new workouts.'**
+  String get garminNoWorkouts;
+
+  /// No description provided for @garminSyncResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Garmin imported {created} workouts, including {summaries} without a track. Skipped {skipped}.'**
+  String garminSyncResult(int created, int skipped, int summaries);
 }
 
 class _AppLocalizationsDelegate

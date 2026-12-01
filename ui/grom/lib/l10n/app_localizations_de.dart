@@ -1448,4 +1448,70 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get patFailedToRevoke => 'Token konnte nicht widerrufen werden';
+
+  @override
+  String get garminImportToggle => 'Workouts aus Garmin importieren';
+
+  @override
+  String get garminVisibilityInfo =>
+      'Grom importiert öffentliche Garmin-Aktivitäten. Originaltracks können genaue Standortdaten enthalten. Für importierte Workouts gelten die Freigabe- und Föderationseinstellungen Ihres Grom-Servers.';
+
+  @override
+  String get garminGetKey => 'Persönlichen Garmin-API-Schlüssel erstellen';
+
+  @override
+  String get garminPersonalKey => 'Persönlicher API-Schlüssel';
+
+  @override
+  String get garminSyncLimit => 'Anzahl der neuesten Aktivitäten (1–200)';
+
+  @override
+  String get garminConnected => 'Garmin verbunden';
+
+  @override
+  String get garminDisconnected => 'Garmin getrennt';
+
+  @override
+  String get garminConnect => 'Verbinden';
+
+  @override
+  String get garminDisconnect => 'Trennen';
+
+  @override
+  String get garminKeyRejected =>
+      'Garmin hat den Schlüssel abgelehnt oder der Zugriff ist abgelaufen. Geben Sie zum Verbinden einen gültigen persönlichen API-Schlüssel ein.';
+
+  @override
+  String get garminRateLimited =>
+      'Garmin begrenzt die Anfragen. Versuchen Sie es später erneut.';
+
+  @override
+  String get garminTrackFailed =>
+      'Die Garmin-Originaldatei konnte nicht gelesen werden. Versuchen Sie erneut zu synchronisieren.';
+
+  @override
+  String get garminStorageFailed =>
+      'Auf die Garmin-Einstellungen auf diesem Gerät konnte nicht zugegriffen werden.';
+
+  @override
+  String get garminUploadFailed =>
+      'Der Garmin-Import auf dem Grom-Server konnte nicht abgeschlossen werden. Versuchen Sie erneut zu synchronisieren.';
+
+  @override
+  String get garminRequestFailed =>
+      'Die Garmin-Anfrage konnte nicht abgeschlossen werden. Versuchen Sie es erneut.';
+
+  @override
+  String get garminSync => 'Garmin synchronisieren';
+
+  @override
+  String get garminSyncing => 'Workouts werden von Garmin synchronisiert…';
+
+  @override
+  String get garminNoWorkouts => 'Garmin hat keine neuen Workouts geliefert.';
+
+  @override
+  String garminSyncResult(int created, int skipped, int summaries) {
+    return 'Aus Garmin importierte Workouts: $created, davon ohne Track: $summaries. Übersprungen: $skipped.';
+  }
 }

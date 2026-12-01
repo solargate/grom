@@ -1433,4 +1433,70 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get patFailedToRevoke => 'Не удалось отозвать токен';
+
+  @override
+  String get garminImportToggle => 'Импортировать тренировки из Garmin';
+
+  @override
+  String get garminVisibilityInfo =>
+      'Grom импортирует публичные тренировки Garmin. Исходный трек может содержать точные координаты. Импортированные тренировки доступны по правилам видимости и федерации вашего сервера Grom.';
+
+  @override
+  String get garminGetKey => 'Получить персональный ключ Garmin API';
+
+  @override
+  String get garminPersonalKey => 'Персональный ключ API';
+
+  @override
+  String get garminSyncLimit => 'Проверять последние тренировки (1–200)';
+
+  @override
+  String get garminConnected => 'Garmin подключён';
+
+  @override
+  String get garminDisconnected => 'Garmin не подключён';
+
+  @override
+  String get garminConnect => 'Подключить';
+
+  @override
+  String get garminDisconnect => 'Отключить';
+
+  @override
+  String get garminKeyRejected =>
+      'Garmin отклонил ключ или срок доступа истёк. Для подключения введите действующий персональный ключ API.';
+
+  @override
+  String get garminRateLimited =>
+      'Garmin ограничил число запросов. Повторите попытку позже.';
+
+  @override
+  String get garminTrackFailed =>
+      'Не удалось прочитать исходный файл Garmin. Повторите синхронизацию.';
+
+  @override
+  String get garminStorageFailed =>
+      'Не удалось получить доступ к настройкам Garmin на этом устройстве.';
+
+  @override
+  String get garminUploadFailed =>
+      'Не удалось завершить импорт Garmin на сервере Grom. Повторите синхронизацию.';
+
+  @override
+  String get garminRequestFailed =>
+      'Не удалось выполнить запрос к Garmin. Повторите попытку.';
+
+  @override
+  String get garminSync => 'Синхронизировать Garmin';
+
+  @override
+  String get garminSyncing => 'Синхронизация тренировок из Garmin…';
+
+  @override
+  String get garminNoWorkouts => 'В Garmin нет новых тренировок для импорта.';
+
+  @override
+  String garminSyncResult(int created, int skipped, int summaries) {
+    return 'Импортировано из Garmin: $created, из них без трека: $summaries. Пропущено: $skipped.';
+  }
 }

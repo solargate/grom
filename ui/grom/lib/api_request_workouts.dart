@@ -271,6 +271,7 @@ mixin _WorkoutsApi on _ApiTransport {
     List<int>? trackBytes,
     String? trackFilename,
     List<({String filename, List<int> bytes})>? photos,
+    bool notifyOnUnauthorized = true,
   }) async {
     final (:request, :abort) = _multipart(
       'POST',
@@ -309,13 +310,14 @@ mixin _WorkoutsApi on _ApiTransport {
       return Workout.fromJson(json);
     }
 
-    throw _parseError(response, authenticated: true);
+    throw _parseError(response, authenticated: notifyOnUnauthorized);
   }
 
   Future<bool> hasExternalID({
     required String token,
     required String name,
     required String id,
+    bool notifyOnUnauthorized = true,
   }) async {
     final response = await _request(
       'GET',
@@ -330,13 +332,14 @@ mixin _WorkoutsApi on _ApiTransport {
       return json['exists'] as bool? ?? false;
     }
 
-    throw _parseError(response, authenticated: true);
+    throw _parseError(response, authenticated: notifyOnUnauthorized);
   }
 
   Future<ParsedTrackMetadata> parseTrack({
     required String token,
     required List<int> trackBytes,
     required String trackFilename,
+    bool notifyOnUnauthorized = true,
   }) async {
     final (:request, :abort) = _multipart(
       'POST',
@@ -359,7 +362,7 @@ mixin _WorkoutsApi on _ApiTransport {
       return ParsedTrackMetadata.fromJson(json);
     }
 
-    throw _parseError(response, authenticated: true);
+    throw _parseError(response, authenticated: notifyOnUnauthorized);
   }
 
   String mapPreviewUrl(String workoutId, {String? owner, String? objectId}) {

@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Google Play
 
 - The weekly workout chart now shows the selected week's date range above the totals.
+- Import recent public Garmin Connect workouts with your own Personal API key.
+
+### Added
+
+- **Android:** Connect Garmin on the External services tab and sync recent public workouts from Home. Grom preserves original FIT files when available.
 
 ### Changed
 

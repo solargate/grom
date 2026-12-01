@@ -25,10 +25,12 @@ import '../platform/shared_track_intent.dart';
 import '../registration.dart';
 import '../server_storage.dart';
 import '../session.dart';
+import '../services/garmin_sync_service.dart';
 import '../services/notifications/notification_service.dart';
 import '../services/strava_api_sync_service.dart';
 import '../services/track_recording_service.dart';
 import '../widgets/add_workout_sheet.dart';
+import '../widgets/garmin_settings_section.dart';
 import '../widgets/profile_menu.dart';
 import '../widgets/track_recording_recovery_dialog.dart';
 import '../widgets/workout_detail_menu.dart';
@@ -59,6 +61,8 @@ class _GromShellState extends State<GromShell> {
   final _profilePageKey = GlobalKey<ProfilePageState>();
   final ApiRequest _api = ApiRequest();
   final NotificationService _notifications = NotificationService();
+  late final GarminSyncService? _garmin =
+      _isAndroid ? GarminSyncService(grom: _api) : null;
 
   String _title = 'Grom Home';
   bool _federationEnabled = false;
@@ -161,6 +165,7 @@ class _GromShellState extends State<GromShell> {
 
   @override
   void dispose() {
+    _garmin?.dispose();
     StravaApiSyncService.instance.removeListener(_onStravaApiChanged);
     _sharedTrackSub?.cancel();
     _sessionSub?.cancel();
@@ -249,6 +254,79 @@ class _GromShellState extends State<GromShell> {
     );
   }
 
+  void _useGarminAccount(String? userId) {
+    final service = _garmin;
+    if (service == null) return;
+    final server = ServerStorage.cachedBaseUrl;
+    unawaited(service.useAccount(
+      server == null || userId == null ? null : (server: server, userId: userId),
+    ));
+  }
+
+  Widget _buildGarminSyncHeaderButton() {
+    final service = _garmin;
+    if (service == null ||
+        !_isLoggedIn ||
+        _selectedDestination != GromDestination.home ||
+        _isViewingWorkout ||
+        _isViewingFeedPhoto) {
+      return const SizedBox.shrink();
+    }
+
+    return ListenableBuilder(
+      listenable: service,
+      builder: (context, _) {
+        if (!service.enabled || !service.connected) {
+          return const SizedBox.shrink();
+        }
+        return IconButton(
+          tooltip: AppLocalizations.of(context)!.garminSync,
+          onPressed: service.busy ? null : () => _runGarminSync(service),
+          icon: const Icon(Icons.watch_outlined),
+        );
+      },
+    );
+  }
+
+  Future<void> _runGarminSync(GarminSyncService service) async {
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final progress = DialogRoute<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          content: Row(
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(width: 24),
+              Expanded(child: Text(AppLocalizations.of(context)!.garminSyncing)),
+            ],
+          ),
+        ),
+      ),
+    );
+    unawaited(navigator.push(progress));
+    final result = await service.syncWorkouts();
+    if (!mounted) return;
+    if (progress.isActive) navigator.removeRoute(progress);
+    if (result.cancelled) return;
+
+    if (result.created > 0) setState(() => _workoutRefreshToken++);
+    final l10n = AppLocalizations.of(context)!;
+    final problem = result.problem;
+    final messages = [
+      if (result.created > 0 || result.skipped > 0)
+        l10n.garminSyncResult(result.created, result.skipped, result.summaries)
+      else if (problem == null)
+        l10n.garminNoWorkouts,
+      if (problem != null) garminProblemMessage(l10n, problem),
+    ];
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(messages.join('\n'))),
+    );
+  }
+
   Widget? _buildSportFilterHeaderButton() {
     if (!_showSportFilterButton) {
       return null;
@@ -330,10 +408,12 @@ class _GromShellState extends State<GromShell> {
     final token = await AuthStorage.getToken();
 
     String? nickname;
+    String? userId;
     if (token != null) {
       try {
         final user = await _api.getMe(token, notifyOnUnauthorized: false);
         nickname = user.nickname;
+        userId = user.id;
       } on ApiException catch (e) {
         if (e.statusCode == 401) {
           await clearLocalSession();
@@ -372,6 +452,7 @@ class _GromShellState extends State<GromShell> {
       _isShellReady = true;
     });
 
+    _useGarminAccount(userId);
     // Enable mid-session expiry UI only after cold-start /me handling.
     SessionCoordinator.instance.emitExpiredEvents = true;
 
@@ -1104,6 +1185,7 @@ class _GromShellState extends State<GromShell> {
       _clearWorkoutView();
       _feedPhotoViewerWorkout = null;
     });
+    _useGarminAccount(user.id);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(l10n.welcomeUser(user.nickname))),
     );
@@ -1136,6 +1218,7 @@ class _GromShellState extends State<GromShell> {
   }
 
   Future<void> _handleSessionExpired() async {
+    _useGarminAccount(null);
     if (isMobileClient) {
       await _notifications.disableForSession();
     }
@@ -1167,6 +1250,7 @@ class _GromShellState extends State<GromShell> {
   }
 
   Future<void> _logout({bool showSignedOutSnack = true}) async {
+    _useGarminAccount(null);
     if (isMobileClient) {
       await _notifications.disableForSession();
     }
@@ -1313,6 +1397,7 @@ class _GromShellState extends State<GromShell> {
         return const EquipmentPage();
       case GromDestination.integration:
         return IntegrationPage(
+          garmin: _garmin,
           onWorkoutsImported: () {
             setState(() => _workoutRefreshToken++);
           },
@@ -1370,6 +1455,7 @@ class _GromShellState extends State<GromShell> {
           if (_showSportFilterButton) _buildSportFilterHeaderButton()!,
           if (_showMyWorkoutsLayoutButton) _buildMyWorkoutsLayoutHeaderButton()!,
           if (_showStravaApiSyncButton) _buildStravaApiSyncHeaderButton()!,
+          _buildGarminSyncHeaderButton(),
           if (_isViewingWorkout) _buildWorkoutDetailMenu(),
           if (_isViewingOwnProfile) _buildProfileMenu(),
         ],
@@ -1423,6 +1509,7 @@ class _GromShellState extends State<GromShell> {
                             _buildMyWorkoutsLayoutHeaderButton()!,
                           if (_showStravaApiSyncButton)
                             _buildStravaApiSyncHeaderButton()!,
+                          _buildGarminSyncHeaderButton(),
                           if (_isViewingWorkout) _buildWorkoutDetailMenu(),
                           if (_isViewingOwnProfile) _buildProfileMenu(),
                         ],

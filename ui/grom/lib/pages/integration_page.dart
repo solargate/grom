@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:grom/l10n/app_localizations.dart';
 
+import '../services/garmin_sync_service.dart';
 import 'external_integrations_tab.dart';
 import 'grom_api_tab.dart';
 
 class IntegrationPage extends StatelessWidget {
-  const IntegrationPage({super.key, this.onWorkoutsImported});
+  const IntegrationPage({super.key, this.garmin, this.onWorkoutsImported});
 
+  final GarminSyncService? garmin;
   final VoidCallback? onWorkoutsImported;
 
   @override
@@ -28,7 +30,10 @@ class IntegrationPage extends StatelessWidget {
             child: TabBarView(
               children: [
                 const GromApiTab(),
-                ExternalIntegrationsTab(onWorkoutsImported: onWorkoutsImported),
+                ExternalIntegrationsTab(
+                  garmin: garmin,
+                  onWorkoutsImported: onWorkoutsImported,
+                ),
               ],
             ),
           ),
