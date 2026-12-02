@@ -20,7 +20,7 @@ The project is open source ([GPL-3.0](https://github.com/solargate/grom/blob/mas
 
 ## Learn more
 
-- [Documentation home](README.md) — features and “I want to…”
+- [Documentation home](README.md) — features and the “How to…” section
 - [User overview](user/overview.md) — client screens and flows
 - [Install and run](admin/install.md) — build and start a server
 - [Configuration](admin/configuration.md) — TLS, storage, federation, and more

@@ -20,7 +20,7 @@ Der Projektcode ist Open Source ([GPL-3.0](https://github.com/solargate/grom/blo
 
 ## Mehr erfahren
 
-- [Dokumentations-Startseite](README.md) — Funktionen und „Ich möchte…“
+- [Dokumentations-Startseite](README.md) — Funktionen und der Bereich „So wird's gemacht…“
 - [Benutzerüberblick](user/overview.md) — Bildschirme und Abläufe des Clients
 - [Installation und Start](admin/install.md) — Server bauen und starten
 - [Konfiguration](admin/configuration.md) — TLS, Speicher, Föderation und mehr

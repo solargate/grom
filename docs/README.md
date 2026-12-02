@@ -31,13 +31,13 @@ The server is a single Go binary; the Flutter client ships as an embedded web UI
 
 Screen-by-screen tour: [User overview](user/overview.md). Install and run: [Install and run](admin/install.md). Source and quick start: [repository README](https://github.com/solargate/grom#readme).
 
-## I want to…
+## How to… {#how-to}
 
 ### About
 
 | Goal | Page |
 |------|------|
-| Learn why Grom exists and what guides it | [About the project](about.md) |
+| Why Grom exists and what guides it | [About the project](about.md) |
 
 ### User
 

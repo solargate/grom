@@ -31,13 +31,13 @@ Der Server ist eine einzelne Go-Binary; der Flutter-Client erscheint als eingebe
 
 Tour durch die Bildschirme: [Benutzerüberblick](user/overview.md). Installieren und starten: [Installation und Start](admin/install.md). Quellcode und Quick Start: [Repository-README](https://github.com/solargate/grom#readme).
 
-## Ich möchte…
+## So wird's gemacht… {#how-to}
 
 ### Über das Projekt
 
 | Ziel | Seite |
 |------|-------|
-| Erfahren, warum es Grom gibt und welche Grundsätze das Projekt leiten | [Über das Projekt](about.md) |
+| Warum es Grom gibt und welche Grundsätze das Projekt leiten | [Über das Projekt](about.md) |
 
 ### Benutzer
 
