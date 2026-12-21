@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Google Play
+
+- Pace charts stay readable when a brief slowdown produces an extreme pace.
+
+### Fixed
+
+- **UI:** Keep the pace chart readable by showing unusually slow outliers as gaps in the line.
+
 ## [0.20.0] - 2026-12-01
 
 ### Google Play

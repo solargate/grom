@@ -15,6 +15,17 @@ const double kWorkoutPaceChartHeight = kWorkoutSpeedChartHeight;
 /// Pace chart uses the same accent as [kWorkoutSpeedChartColor].
 const Color kWorkoutPaceChartColor = kWorkoutSpeedChartColor;
 
+double _slowPaceLimit(List<WorkoutPaceSample> samples) {
+  if (samples.length < 3) {
+    return double.infinity;
+  }
+
+  final sortedPaces = samples.map((sample) => sample.paceSecPerKm).toList()
+    ..sort();
+  final percentileIndex = ((sortedPaces.length - 1) * 0.95).floor();
+  return math.max(30.0 * 60, 3 * sortedPaces[percentileIndex]);
+}
+
 class WorkoutPaceChart extends StatelessWidget {
   const WorkoutPaceChart({
     super.key,
@@ -36,20 +47,26 @@ class WorkoutPaceChart extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
 
-    // Negate pace so faster (smaller sec/km) plots higher on the Y axis.
-    final spots = <FlSpot>[
-      for (final s in samples) FlSpot(s.distanceKm, -s.paceSecPerKm),
-    ];
+    final slowPaceLimit = _slowPaceLimit(samples);
+    final spots = <FlSpot>[];
+    var minX = samples.first.distanceKm;
+    var maxX = minX;
+    var minSeriesY = double.infinity;
+    var maxSeriesY = double.negativeInfinity;
+    for (final sample in samples) {
+      final distanceKm = sample.distanceKm;
+      minX = math.min(minX, distanceKm);
+      maxX = math.max(maxX, distanceKm);
+      if (sample.paceSecPerKm > slowPaceLimit) {
+        spots.add(FlSpot.nullSpot);
+        continue;
+      }
 
-    var minX = spots.first.x;
-    var maxX = spots.first.x;
-    var minSeriesY = spots.first.y;
-    var maxSeriesY = spots.first.y;
-    for (final spot in spots) {
-      if (spot.x < minX) minX = spot.x;
-      if (spot.x > maxX) maxX = spot.x;
-      if (spot.y < minSeriesY) minSeriesY = spot.y;
-      if (spot.y > maxSeriesY) maxSeriesY = spot.y;
+      // Negate pace so faster (smaller sec/km) plots higher on the Y axis.
+      final y = -sample.paceSecPerKm;
+      spots.add(FlSpot(distanceKm, y));
+      minSeriesY = math.min(minSeriesY, y);
+      maxSeriesY = math.max(maxSeriesY, y);
     }
     if (maxX <= minX) {
       maxX = minX + 0.1;
@@ -62,6 +79,13 @@ class WorkoutPaceChart extends StatelessWidget {
     final yBottom = yAxis.bottom;
     final yTop = yAxis.top;
     final yInterval = (yTop - yBottom) / 4;
+    final isolatedSpots = <FlSpot>{
+      for (var i = 0; i < spots.length; i++)
+        if (spots[i].isNotNull() &&
+            (i == 0 || spots[i - 1].isNull()) &&
+            (i == spots.length - 1 || spots[i + 1].isNull()))
+          spots[i],
+    };
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -201,7 +225,11 @@ class WorkoutPaceChart extends StatelessWidget {
                           color: kWorkoutPaceChartColor,
                           barWidth: 2,
                           isStrokeCapRound: true,
-                          dotData: const FlDotData(show: false),
+                          dotData: FlDotData(
+                            show: isolatedSpots.isNotEmpty,
+                            checkToShowDot: (spot, _) =>
+                                isolatedSpots.contains(spot),
+                          ),
                           belowBarData: BarAreaData(
                             show: true,
                             color: kWorkoutPaceChartColor,

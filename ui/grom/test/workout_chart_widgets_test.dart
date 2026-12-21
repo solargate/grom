@@ -1,3 +1,4 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grom/app_theme.dart';
@@ -19,6 +20,29 @@ Widget wrap(Widget child) {
     home: Scaffold(body: child),
   );
 }
+
+WorkoutPaceChart paceChartForSpeeds(
+  List<double> speeds, {
+  double? paceAvgSec,
+  double? paceBestSec,
+}) {
+  final start = DateTime.utc(2026, 7, 8, 10);
+  return WorkoutPaceChart(
+    samples: paceSamplesFromSpeed([
+      for (var i = 0; i < speeds.length; i++)
+        WorkoutSpeedSample(
+          time: start.add(Duration(minutes: i)),
+          speedKmh: speeds[i],
+          distanceM: i * 100.0,
+        ),
+    ]),
+    paceAvgSec: paceAvgSec,
+    paceBestSec: paceBestSec,
+  );
+}
+
+LineChartData paceChartData(WidgetTester tester) =>
+    tester.widget<LineChart>(find.byType(LineChart)).data;
 
 void main() {
   testWidgets('WorkoutSpeedChart hides when fewer than 2 samples', (tester) async {
@@ -87,6 +111,84 @@ void main() {
     expect(find.text('5:30 /km'), findsOneWidget);
     expect(find.text('5:00 /km'), findsOneWidget);
   });
+
+  testWidgets('Pace chart breaks at a near-zero walking speed', (tester) async {
+    await tester.pumpWidget(
+      wrap(
+        paceChartForSpeeds(
+          [6.71, 5.1, 0.09, 4.48, 4],
+          paceAvgSec: 804,
+          paceBestSec: 537,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final chart = paceChartData(tester);
+    final line = chart.lineBarsData.single;
+    expect(chart.minY, -930);
+    expect(chart.maxY, closeTo(-3600 / 6.71 + 30, 0.001));
+    expect(line.spots.map((spot) => spot.isNull() ? null : spot.x), [
+      0,
+      0.1,
+      null,
+      0.3,
+      0.4,
+    ]);
+    expect(line.belowBarData.show, isTrue);
+    expect(find.text('13:24 /km'), findsOneWidget);
+    expect(find.text('8:57 /km'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Pace chart shows isolated points on both sides of a gap', (
+    tester,
+  ) async {
+    await tester.pumpWidget(wrap(paceChartForSpeeds([6, 0.09, 4])));
+
+    final line = paceChartData(tester).lineBarsData.single;
+    expect(line.spots[1], FlSpot.nullSpot);
+    expect(line.dotData.show, isTrue);
+    expect(line.dotData.checkToShowDot(line.spots.first, line), isTrue);
+    expect(line.dotData.checkToShowDot(line.spots.last, line), isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Pace chart keeps the full distance through edge outliers', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrap(paceChartForSpeeds([0.09, ...List<double>.filled(20, 4), 0.08])),
+    );
+
+    final chart = paceChartData(tester);
+    final line = chart.lineBarsData.single;
+    expect(chart.minX, 0);
+    expect(chart.maxX, 2.1);
+    expect(chart.minY, -930);
+    expect(line.spots.first, FlSpot.nullSpot);
+    expect(line.spots.last, FlSpot.nullSpot);
+    expect(line.dotData.show, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final (name, speeds, slowest) in [
+    ('walking', [6.0, 4.0, 5.0], 4.0),
+    ('running', [10.0, 12.0, 11.0], 10.0),
+    ('a slowdown at 30 min/km', [12.0, 2.0, 12.0], 2.0),
+    ('sustained slow movement', [4.0, 0.9, 0.8, 4.0], 0.8),
+    ('two points', [6.0, 0.09], 0.09),
+  ]) {
+    testWidgets('Pace chart keeps the slow end of $name', (tester) async {
+      await tester.pumpWidget(wrap(paceChartForSpeeds(speeds)));
+
+      final chart = paceChartData(tester);
+      expect(chart.minY, closeTo(-3600 / slowest - 30, 0.001));
+      expect(chart.lineBarsData.single.spots,
+          everyElement(isNot(FlSpot.nullSpot)));
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('WorkoutHeartRateChart hides when fewer than 2 samples', (tester) async {
     await tester.pumpWidget(
