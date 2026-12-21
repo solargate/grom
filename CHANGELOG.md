@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Google Play
+
+- Pace charts stay continuous and readable through brief stops.
+
+### Fixed
+
+- **UI:** Use a distance-weighted pace scale and connect readings across near-stops to keep the pace chart continuous and readable.
+
 ## [0.20.1] - 2026-12-21
 
 ### Google Play

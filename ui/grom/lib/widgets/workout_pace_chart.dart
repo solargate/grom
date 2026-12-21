@@ -15,15 +15,38 @@ const double kWorkoutPaceChartHeight = kWorkoutSpeedChartHeight;
 /// Pace chart uses the same accent as [kWorkoutSpeedChartColor].
 const Color kWorkoutPaceChartColor = kWorkoutSpeedChartColor;
 
-double _slowPaceLimit(List<WorkoutPaceSample> samples) {
-  if (samples.length < 3) {
-    return double.infinity;
+double _distanceWeightedMedianPace(List<WorkoutPaceSample> samples) {
+  final weightedPaces = <({double paceSec, double distanceM})>[];
+  var totalDistanceM = 0.0;
+  var previousAdvanceM = 0.0;
+  for (var i = 0; i < samples.length; i++) {
+    final sample = samples[i];
+    final nextAdvanceM = i + 1 < samples.length
+        ? math.max(0.0, samples[i + 1].distanceM - sample.distanceM)
+        : 0.0;
+
+    // Split each forward interval between its endpoints. Repeated points at
+    // a stop barely contribute to the median, however many there are.
+    final distanceM = (previousAdvanceM + nextAdvanceM) / 2;
+    weightedPaces.add((paceSec: sample.paceSecPerKm, distanceM: distanceM));
+    totalDistanceM += distanceM;
+    previousAdvanceM = nextAdvanceM;
   }
 
-  final sortedPaces = samples.map((sample) => sample.paceSecPerKm).toList()
-    ..sort();
-  final percentileIndex = ((sortedPaces.length - 1) * 0.95).floor();
-  return math.max(30.0 * 60, 3 * sortedPaces[percentileIndex]);
+  weightedPaces.sort((a, b) => a.paceSec.compareTo(b.paceSec));
+  if (totalDistanceM == 0) {
+    return weightedPaces[(weightedPaces.length - 1) ~/ 2].paceSec;
+  }
+
+  final halfwayM = totalDistanceM / 2;
+  var cumulativeDistanceM = 0.0;
+  for (final sample in weightedPaces) {
+    cumulativeDistanceM += sample.distanceM;
+    if (cumulativeDistanceM >= halfwayM) {
+      return sample.paceSec;
+    }
+  }
+  return weightedPaces.last.paceSec;
 }
 
 class WorkoutPaceChart extends StatelessWidget {
@@ -47,7 +70,8 @@ class WorkoutPaceChart extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
 
-    final slowPaceLimit = _slowPaceLimit(samples);
+    final medianPace = _distanceWeightedMedianPace(samples);
+    final slowPaceLimit = math.max(30.0 * 60, 2 * medianPace);
     final spots = <FlSpot>[];
     var minX = samples.first.distanceKm;
     var maxX = minX;
@@ -58,7 +82,7 @@ class WorkoutPaceChart extends StatelessWidget {
       minX = math.min(minX, distanceKm);
       maxX = math.max(maxX, distanceKm);
       if (sample.paceSecPerKm > slowPaceLimit) {
-        spots.add(FlSpot.nullSpot);
+        // Connect the surrounding readings across the near-stop.
         continue;
       }
 
@@ -79,14 +103,6 @@ class WorkoutPaceChart extends StatelessWidget {
     final yBottom = yAxis.bottom;
     final yTop = yAxis.top;
     final yInterval = (yTop - yBottom) / 4;
-    final isolatedSpots = <FlSpot>{
-      for (var i = 0; i < spots.length; i++)
-        if (spots[i].isNotNull() &&
-            (i == 0 || spots[i - 1].isNull()) &&
-            (i == spots.length - 1 || spots[i + 1].isNull()))
-          spots[i],
-    };
-
     return LayoutBuilder(
       builder: (context, constraints) {
         final displayWidth = math.min(
@@ -225,11 +241,7 @@ class WorkoutPaceChart extends StatelessWidget {
                           color: kWorkoutPaceChartColor,
                           barWidth: 2,
                           isStrokeCapRound: true,
-                          dotData: FlDotData(
-                            show: isolatedSpots.isNotEmpty,
-                            checkToShowDot: (spot, _) =>
-                                isolatedSpots.contains(spot),
-                          ),
+                          dotData: FlDotData(show: spots.length == 1),
                           belowBarData: BarAreaData(
                             show: true,
                             color: kWorkoutPaceChartColor,
