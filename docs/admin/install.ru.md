@@ -1,6 +1,6 @@
 # Установка и запуск
 
-Для быстрого запуска установите Grom из релиза GitHub. Веб-интерфейс встроен в бинарник сервера. Настройки для публичного сервера описаны в разделе [«Конфигурация»](configuration.md).
+Установите Grom из релиза GitHub или запустите его через [Docker](#docker). Веб-интерфейс встроен в бинарник сервера. Настройки для публичного сервера описаны в разделе [«Конфигурация»](configuration.md).
 
 ## Скачать с GitHub Releases {#download-from-github-releases}
 
@@ -9,6 +9,7 @@
 | Артефакт | Содержимое |
 |----------|------------|
 | `grom-<version>-linux-amd64.tar.gz` | Бинарник сервера + `config-examples/` + `grom.service` |
+| `grom-<version>-linux-arm64.tar.gz` | Бинарник сервера + `config-examples/` + `grom.service` |
 | `grom-<version>-darwin-arm64.zip` | Бинарник сервера + `config-examples/` (Apple Silicon) |
 | `grom-<version>-darwin-amd64.zip` | Бинарник сервера + `config-examples/` (Intel Mac) |
 | `grom-<version>-windows-amd64.zip` | Бинарник сервера + `config-examples/` |
@@ -42,6 +43,79 @@ Copy-Item config-examples/config.dev.notls.yaml config.yaml
 Без `--config` (или `-c`) Grom ищет `config.yaml` в текущем рабочем каталоге. Относительные пути хранилища отсчитываются от каталога бинарника.
 
 Android-клиент может подключиться к тому же серверу, если устройство имеет к нему доступ. Укажите адрес сервера, доступный с этого устройства. Выбор адреса и вход описаны в [обзоре для пользователя](../user/overview.md). Swagger UI доступен по пути `/api/docs/` на работающем сервере.
+
+## Запуск через Docker {#docker}
+
+[Образ Grom в GHCR](https://github.com/solargate/grom/pkgs/container/grom) поддерживает `linux/amd64` и `linux/arm64`.
+
+Создайте `config.yaml` в каталоге установки и замените `REPLACE_WITH_STRONG_SECRET` в примере ниже длинным случайным секретом. Контейнер работает с UID/GID `65532`, которому нужен доступ на чтение к конфигурации. В Linux со стандартным сопоставлением пользователей Docker выполните `sudo chgrp 65532 config.yaml` и `chmod 0640 config.yaml`, чтобы дать группе доступ к файлу.
+
+```yaml
+server:
+  port: 8080
+  tls:
+    mode: "off"
+federation:
+  enabled: false
+auth:
+  jwt_secret: "REPLACE_WITH_STRONG_SECRET"
+storage:
+  driver: bbolt
+  location: /var/lib/grom/data
+  temp_dir: /tmp/grom
+```
+
+### Docker Compose {#docker-compose}
+
+Укажите нужную версию релиза в `GROM_VERSION` в файле `.env` для Compose. Добавьте сервис и именованный том в `compose.yaml` рядом с `config.yaml`.
+
+```yaml
+services:
+  grom:
+    image: "ghcr.io/solargate/grom:${GROM_VERSION:?Set GROM_VERSION in .env}"
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - type: bind
+        source: ./config.yaml
+        target: /etc/grom/config.yaml
+        read_only: true
+        bind:
+          create_host_path: false
+      - grom-data:/var/lib/grom
+
+volumes:
+  grom-data:
+```
+
+```bash
+docker compose up -d grom
+```
+
+### `docker run` {#docker-run}
+
+В каталоге с `config.yaml` выполните команды ниже. Вместо `X.Y.Z` укажите тег опубликованного образа.
+
+```bash
+GROM_VERSION=X.Y.Z
+docker run -d --name grom --init --restart unless-stopped \
+  --publish 127.0.0.1:8080:8080 \
+  --mount "type=bind,source=$PWD/config.yaml,target=/etc/grom/config.yaml,readonly" \
+  --mount type=volume,source=grom-data,target=/var/lib/grom \
+  "ghcr.io/solargate/grom:${GROM_VERSION}"
+```
+
+### Проверка и обновление {#docker-verify}
+
+Откройте `http://127.0.0.1:8080/` для работы с локальным сервером. Для публичного доступа настройте [TLS](configuration.md#tls-profiles). Для федерации задайте `server.tls.mode` в Grom как `static` или `autocert`.
+
+```bash
+curl -fsS http://127.0.0.1:8080/api/v1/server-info
+```
+
+Перед обновлением остановите Grom и [сделайте резервную копию](backup-restore.md) конфигурации и данных в `grom-data`. Для Compose измените `GROM_VERSION` в `.env` и выполните `docker compose up -d grom`. Для `docker run` удалите остановленный контейнер командой `docker rm grom`, затем повторите команду запуска с новой версией и тем же именованным томом.
 
 ## Запуск как служба systemd {#systemd}
 

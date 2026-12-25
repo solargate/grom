@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Server:** Include a systemd service in the Linux release archive for automatic startup, restart on failure, and logging to the journal.
+- **Server:** Publish Linux amd64 and arm64 Docker images under one version tag in GHCR, and provide a standalone Linux arm64 release archive.
 
 ### Fixed
 

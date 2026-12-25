@@ -128,6 +128,7 @@ jobs:
           }
 
           build_and_package linux   amd64 tar.gz
+          build_and_package linux   arm64 tar.gz
           build_and_package darwin  arm64 zip
           build_and_package darwin  amd64 zip
           build_and_package windows amd64 zip
@@ -140,6 +141,87 @@ jobs:
           name: server-packages
           path: dist/
           if-no-files-found: error
+
+  publish-container:
+    name: Publish Docker image
+    needs: [validate, build-server]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Download server packages
+        uses: actions/download-artifact@v7
+        with:
+          name: server-packages
+          path: artifacts
+
+      - name: Prepare Docker build context
+        id: prepare
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+        run: |
+          set -euo pipefail
+
+          context=$(mktemp -d "${RUNNER_TEMP}/grom-image.XXXXXX")
+          cp packaging/docker/Dockerfile "${context}/Dockerfile"
+          install -d -m 0700 "${context}/state/data"
+
+          for arch in amd64 arm64; do
+            package="grom-${VERSION}-linux-${arch}"
+            mkdir "${context}/${arch}"
+            tar -xzf "artifacts/${package}.tar.gz" -C "${context}/${arch}" \
+              --strip-components=1 "${package}/grom"
+          done
+
+          printf 'context=%s\nimage=ghcr.io/%s:%s\n' \
+            "$context" "${GITHUB_REPOSITORY,,}" "$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker with containerd image storage
+        uses: docker/setup-docker-action@v5
+        with:
+          daemon-config: '{"features":{"containerd-snapshotter":true}}'
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+        with:
+          platforms: arm64
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ steps.prepare.outputs.context }}
+          platforms: linux/amd64,linux/arm64
+          load: true
+          pull: true
+          tags: ${{ steps.prepare.outputs.image }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.version=${{ needs.validate.outputs.version }}
+            org.opencontainers.image.revision=${{ github.sha }}
+
+      - name: Test Docker image
+        env:
+          IMAGE: ${{ steps.prepare.outputs.image }}
+          VERSION: ${{ needs.validate.outputs.version }}
+          BUILD_CONTEXT: ${{ steps.prepare.outputs.context }}
+        run: bash packaging/docker/smoke-test.sh "$IMAGE" "$VERSION" "$BUILD_CONTEXT"
+
+      - name: Publish Docker image
+        env:
+          IMAGE: ${{ steps.prepare.outputs.image }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE"
+          docker buildx imagetools inspect --raw "$IMAGE" | jq -e '
+            [.manifests[].platform | select(.os == "linux") | .architecture]
+            | sort == ["amd64", "arm64"]'
 
   resolve-android-version:
     name: Resolve Android version code
@@ -444,7 +526,7 @@ jobs:
 
   release:
     name: Create draft release
-    needs: [validate, build-server, build-apk, upload-play, pages]
+    needs: [validate, build-server, publish-container, build-apk, upload-play, pages]
     runs-on: ubuntu-latest
     permissions:
       contents: write

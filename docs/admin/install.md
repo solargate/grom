@@ -1,6 +1,6 @@
 # Install and run
 
-Install Grom from a GitHub release for the quickest setup. The server binary includes the web UI. For public deployments, see [Configuration](configuration.md).
+Install Grom from a GitHub release or run it with [Docker](#docker). The server binary includes the web UI. For public deployments, see [Configuration](configuration.md).
 
 ## Download from GitHub Releases
 
@@ -9,6 +9,7 @@ Pre-built packages are published with each [GitHub release](https://github.com/s
 | Asset | Contents |
 |-------|----------|
 | `grom-<version>-linux-amd64.tar.gz` | Server binary + `config-examples/` + `grom.service` |
+| `grom-<version>-linux-arm64.tar.gz` | Server binary + `config-examples/` + `grom.service` |
 | `grom-<version>-darwin-arm64.zip` | Server binary + `config-examples/` (Apple Silicon) |
 | `grom-<version>-darwin-amd64.zip` | Server binary + `config-examples/` (Intel Mac) |
 | `grom-<version>-windows-amd64.zip` | Server binary + `config-examples/` |
@@ -42,6 +43,79 @@ Open `http://localhost:8080/` in a browser. Register an account and sign in. The
 Without `--config` (or `-c`), Grom looks for `config.yaml` in the current working directory. Relative storage paths are resolved from the binary directory.
 
 An Android client can connect to the same instance from a device that can reach the server. Enter the server’s address as seen from that device. See [User overview](../user/overview.md) for server URL selection and sign-in. Swagger UI is available at `/api/docs/` on the running server.
+
+## Run with Docker {#docker}
+
+The [Grom image in GHCR](https://github.com/solargate/grom/pkgs/container/grom) supports `linux/amd64` and `linux/arm64`.
+
+Create `config.yaml` in your installation directory with the settings below and replace `REPLACE_WITH_STRONG_SECRET` with a long random secret. The container runs as UID/GID `65532` and needs read access to the config. With the default Docker user mapping on Linux, run `sudo chgrp 65532 config.yaml` and `chmod 0640 config.yaml` to grant that access.
+
+```yaml
+server:
+  port: 8080
+  tls:
+    mode: "off"
+federation:
+  enabled: false
+auth:
+  jwt_secret: "REPLACE_WITH_STRONG_SECRET"
+storage:
+  driver: bbolt
+  location: /var/lib/grom/data
+  temp_dir: /tmp/grom
+```
+
+### Docker Compose {#docker-compose}
+
+Set `GROM_VERSION` in your Compose `.env` to the release version you want to run. Add the following service and named volume to the `compose.yaml` alongside `config.yaml`.
+
+```yaml
+services:
+  grom:
+    image: "ghcr.io/solargate/grom:${GROM_VERSION:?Set GROM_VERSION in .env}"
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - type: bind
+        source: ./config.yaml
+        target: /etc/grom/config.yaml
+        read_only: true
+        bind:
+          create_host_path: false
+      - grom-data:/var/lib/grom
+
+volumes:
+  grom-data:
+```
+
+```bash
+docker compose up -d grom
+```
+
+### `docker run` {#docker-run}
+
+From the directory containing `config.yaml`, run the following commands. Replace `X.Y.Z` with a published image tag.
+
+```bash
+GROM_VERSION=X.Y.Z
+docker run -d --name grom --init --restart unless-stopped \
+  --publish 127.0.0.1:8080:8080 \
+  --mount "type=bind,source=$PWD/config.yaml,target=/etc/grom/config.yaml,readonly" \
+  --mount type=volume,source=grom-data,target=/var/lib/grom \
+  "ghcr.io/solargate/grom:${GROM_VERSION}"
+```
+
+### Verify and upgrade {#docker-verify}
+
+Open `http://127.0.0.1:8080/` to use the local instance. For public access, configure [TLS](configuration.md#tls-profiles). Federation requires `server.tls.mode` to be `static` or `autocert` inside Grom.
+
+```bash
+curl -fsS http://127.0.0.1:8080/api/v1/server-info
+```
+
+Before an upgrade, stop Grom and [back up](backup-restore.md) the configuration and the data in `grom-data`. For Compose, update `GROM_VERSION` in `.env` and run `docker compose up -d grom`. For `docker run`, remove the stopped container with `docker rm grom`, then repeat the launch command with the new version and the same named volume.
 
 ## Run as a systemd service {#systemd}
 

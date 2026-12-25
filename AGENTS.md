@@ -127,7 +127,9 @@ cd cmd/grom && go run . --config config-examples/config.dev.notls.yaml
 
 TLS / federation / storage are documented in `docs/admin/configuration.md` (install in `docs/admin/install.md`). Federation **requires** `server.tls.mode` of `static` or `autocert` (not `off`).
 
-The Linux release archive includes `packaging/systemd/grom.service` as `grom.service`. The unit runs `/usr/local/bin/grom` as `grom:grom`, reads `/etc/grom/config.yaml`, and creates the writable state directory `/var/lib/grom`. Use absolute config paths for storage, temporary files, and the ACME cache. Ports below 1024 use the documented `CAP_NET_BIND_SERVICE` drop-in.
+The Linux release archives (`amd64` and `arm64`) include `packaging/systemd/grom.service` as `grom.service`. The unit runs `/usr/local/bin/grom` as `grom:grom`, reads `/etc/grom/config.yaml`, and creates the writable state directory `/var/lib/grom`. Use absolute config paths for storage, temporary files, and the ACME cache. Ports below 1024 use the documented `CAP_NET_BIND_SERVICE` drop-in.
+
+The release workflow extracts both packaged Linux binaries and uses `packaging/docker/Dockerfile` to build one versioned GHCR image. Docker build, smoke tests for both platforms, and publication run in that order before the draft GitHub release. The image reads `/etc/grom/config.yaml` as UID/GID `65532`. The Compose example mounts the configuration read-only, keeps data in a named volume at `/var/lib/grom`, and uses `/tmp/grom` for temporary files. Set the GHCR package to public after the first push. See `docs/admin/install.md` for the deployment example.
 
 Storage driver switch: stop the server, run `grom migrate-storage --from file --to bbolt` (or the reverse; `--dry-run` / `--verify` / `--force` as needed), then set `storage.driver` and restart.
 

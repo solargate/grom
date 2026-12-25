@@ -1,6 +1,6 @@
 # Installation und Start
 
-Installieren Sie Grom für einen schnellen Einstieg aus einem GitHub-Release. Die Weboberfläche ist in der Server-Binärdatei enthalten. Einstellungen für öffentlich erreichbare Server finden Sie unter [Konfiguration](configuration.md).
+Installieren Sie Grom aus einem GitHub-Release oder starten Sie es mit [Docker](#docker). Die Weboberfläche ist in der Server-Binärdatei enthalten. Einstellungen für öffentlich erreichbare Server finden Sie unter [Konfiguration](configuration.md).
 
 <a id="download-von-github-releases"></a>
 
@@ -11,6 +11,7 @@ Vorgefertigte Pakete erscheinen mit jedem [GitHub-Release](https://github.com/so
 | Asset | Inhalt |
 |-------|--------|
 | `grom-<version>-linux-amd64.tar.gz` | Server-Binary + `config-examples/` + `grom.service` |
+| `grom-<version>-linux-arm64.tar.gz` | Server-Binary + `config-examples/` + `grom.service` |
 | `grom-<version>-darwin-arm64.zip` | Server-Binary + `config-examples/` (Apple Silicon) |
 | `grom-<version>-darwin-amd64.zip` | Server-Binary + `config-examples/` (Intel Mac) |
 | `grom-<version>-windows-amd64.zip` | Server-Binary + `config-examples/` |
@@ -46,6 +47,79 @@ Copy-Item config-examples/config.dev.notls.yaml config.yaml
 Ohne `--config` (oder `-c`) sucht Grom nach `config.yaml` im aktuellen Arbeitsverzeichnis. Relative Speicherpfade beziehen sich auf das Verzeichnis der Binärdatei.
 
 Der Android-Client kann sich mit derselben Instanz verbinden, wenn der Server vom Gerät aus erreichbar ist. Geben Sie die aus Sicht des Geräts erreichbare Adresse ein. Die Wahl der Serveradresse und die Anmeldung beschreibt der [Benutzerüberblick](../user/overview.md). Die Swagger-Oberfläche finden Sie auf dem laufenden Server unter `/api/docs/`.
+
+## Mit Docker starten {#docker}
+
+Das [Grom-Image in GHCR](https://github.com/solargate/grom/pkgs/container/grom) unterstützt `linux/amd64` und `linux/arm64`.
+
+Erstellen Sie `config.yaml` im Installationsverzeichnis mit den folgenden Einstellungen und ersetzen Sie `REPLACE_WITH_STRONG_SECRET` durch einen langen, zufälligen Wert. Der Container läuft mit UID/GID `65532` und benötigt Lesezugriff auf die Konfiguration. Unter Linux mit der Standard-Benutzerzuordnung von Docker gewähren Sie der Gruppe diesen Zugriff mit `sudo chgrp 65532 config.yaml` und `chmod 0640 config.yaml`.
+
+```yaml
+server:
+  port: 8080
+  tls:
+    mode: "off"
+federation:
+  enabled: false
+auth:
+  jwt_secret: "REPLACE_WITH_STRONG_SECRET"
+storage:
+  driver: bbolt
+  location: /var/lib/grom/data
+  temp_dir: /tmp/grom
+```
+
+### Docker Compose {#docker-compose}
+
+Setzen Sie `GROM_VERSION` in der `.env`-Datei für Compose auf die gewünschte Release-Version. Fügen Sie den folgenden Dienst und das benannte Volume in `compose.yaml` neben `config.yaml` ein.
+
+```yaml
+services:
+  grom:
+    image: "ghcr.io/solargate/grom:${GROM_VERSION:?Set GROM_VERSION in .env}"
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - type: bind
+        source: ./config.yaml
+        target: /etc/grom/config.yaml
+        read_only: true
+        bind:
+          create_host_path: false
+      - grom-data:/var/lib/grom
+
+volumes:
+  grom-data:
+```
+
+```bash
+docker compose up -d grom
+```
+
+### `docker run` {#docker-run}
+
+Führen Sie die folgenden Befehle im Verzeichnis mit `config.yaml` aus. Ersetzen Sie `X.Y.Z` durch einen veröffentlichten Image-Tag.
+
+```bash
+GROM_VERSION=X.Y.Z
+docker run -d --name grom --init --restart unless-stopped \
+  --publish 127.0.0.1:8080:8080 \
+  --mount "type=bind,source=$PWD/config.yaml,target=/etc/grom/config.yaml,readonly" \
+  --mount type=volume,source=grom-data,target=/var/lib/grom \
+  "ghcr.io/solargate/grom:${GROM_VERSION}"
+```
+
+### Prüfen und aktualisieren {#docker-verify}
+
+Öffnen Sie `http://127.0.0.1:8080/`, um die lokale Instanz zu nutzen. Richten Sie für öffentlichen Zugriff [TLS](configuration.md#tls-profiles) ein. Für die Föderation muss `server.tls.mode` in Grom auf `static` oder `autocert` stehen.
+
+```bash
+curl -fsS http://127.0.0.1:8080/api/v1/server-info
+```
+
+Stoppen Sie Grom vor einem Update und [sichern Sie](backup-restore.md) die Konfiguration und die Daten in `grom-data`. Ändern Sie bei Compose `GROM_VERSION` in `.env` und führen Sie `docker compose up -d grom` aus. Bei `docker run` entfernen Sie den gestoppten Container mit `docker rm grom` und wiederholen den Startbefehl mit der neuen Version und demselben benannten Volume.
 
 ## Als systemd-Dienst starten {#systemd}
 
