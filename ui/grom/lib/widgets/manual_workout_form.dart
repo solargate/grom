@@ -550,11 +550,14 @@ class _DurationPickerDialogState extends State<_DurationPickerDialog> {
   void initState() {
     super.initState();
     final seconds = widget.initialSeconds;
-    _hoursController = TextEditingController(text: '${seconds ~/ 3600}');
-    _minutesController =
-        TextEditingController(text: '${(seconds % 3600) ~/ 60}');
-    _secondsController = TextEditingController(text: '${seconds % 60}');
+    _hoursController = TextEditingController(text: _partText(seconds ~/ 3600));
+    _minutesController = TextEditingController(
+      text: _partText((seconds % 3600) ~/ 60),
+    );
+    _secondsController = TextEditingController(text: _partText(seconds % 60));
   }
+
+  String _partText(int value) => value == 0 ? '' : value.toString();
 
   @override
   void dispose() {
@@ -585,44 +588,73 @@ class _DurationPickerDialogState extends State<_DurationPickerDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isEmpty = widget.initialSeconds == 0;
+    Widget durationField(
+      TextEditingController controller,
+      String label, {
+      bool autofocus = false,
+    }) {
+      return TextField(
+        controller: controller,
+        keyboardType: TextInputType.number,
+        decoration: InputDecoration(
+          labelText: label,
+          floatingLabelBehavior: FloatingLabelBehavior.always,
+          border: const OutlineInputBorder(),
+        ),
+        autofocus: autofocus,
+      );
+    }
+
+    final hours = durationField(
+      _hoursController,
+      l10n.hoursLabel,
+      autofocus: !isEmpty,
+    );
+    final minutes = durationField(
+      _minutesController,
+      l10n.minutesLabel,
+      autofocus: isEmpty,
+    );
+    final seconds = durationField(_secondsController, l10n.secondsLabel);
+    // Reserve room for the localized labels as the text size increases.
+    final labelScale = MediaQuery.textScalerOf(context).scale(12) / 12;
+    const fieldSpacing = 12.0;
+    const horizontalInset = 16.0;
+    const horizontalContentPadding = 16.0;
+    const contentWidth = 360.0;
+    final minRowWidth = 3 * (32 + 56 * labelScale) + 2 * fieldSpacing;
+    final viewportWidth = MediaQuery.sizeOf(context).width;
+    final availableWidth = viewportWidth -
+        2 * (horizontalInset + horizontalContentPadding);
+    final useColumn = minRowWidth > contentWidth || minRowWidth > availableWidth;
+
     return AlertDialog(
       title: Text(l10n.selectDuration),
-      content: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: _hoursController,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                labelText: l10n.hoursLabel,
-                border: const OutlineInputBorder(),
+      insetPadding: const EdgeInsets.symmetric(
+        horizontal: horizontalInset,
+        vertical: 24,
+      ),
+      contentPadding: const EdgeInsets.fromLTRB(
+        horizontalContentPadding, 16, horizontalContentPadding, 24,
+      ),
+      scrollable: true,
+      content: SizedBox(
+        width: contentWidth,
+        child: useColumn
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: fieldSpacing,
+                children: [hours, minutes, seconds],
+              )
+            : Row(
+                spacing: fieldSpacing,
+                children: [
+                  Expanded(child: hours),
+                  Expanded(child: minutes),
+                  Expanded(child: seconds),
+                ],
               ),
-              autofocus: true,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: TextField(
-              controller: _minutesController,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                labelText: l10n.minutesLabel,
-                border: const OutlineInputBorder(),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: TextField(
-              controller: _secondsController,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                labelText: l10n.secondsLabel,
-                border: const OutlineInputBorder(),
-              ),
-            ),
-          ),
-        ],
       ),
       actions: [
         TextButton(

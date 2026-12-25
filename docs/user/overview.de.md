@@ -42,6 +42,8 @@ Das Tempo-Diagramm lässt ungewöhnlich langsame Messwerte aus und verbindet die
 
 Sie können Workouts manuell anlegen, GPX/FIT-Tracks importieren, Fotos anhängen und Ausrüstung verknüpfen. Beim Bearbeiten können Sie Fotos hinzufügen oder entfernen (bis 20). Beim Anlegen ist der Workout-Name standardmäßig der lokalisierte Sporttyp und folgt Sportwechseln, bis Sie ihn bearbeiten. Unter Android können Sie auch einen Live-GPS-Track aufzeichnen (siehe unten).
 
+Füllen Sie bei der Dauer die benötigten Felder für Stunden, Minuten oder Sekunden aus. Leere Felder zählen als null.
+
 ## Live-Aufzeichnung (Android)
 
 Öffnen Sie **Add workout → Record** / „Workout hinzufügen → Aufzeichnen“, um eine Route auf der Karte mit Live-Dauer, Geschwindigkeit und Distanz zu tracken. Lassen Sie die Aufzeichnungs-Benachrichtigung aktiv, solange die Sitzung läuft. Auto-Pause lässt sich ein- oder ausschalten.

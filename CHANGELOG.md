@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Google Play
+
+- Enter workout durations without clearing prefilled zeros.
+
+### Fixed
+
+- **UI:** Open workout duration fields blank for zero values and focus Minutes when no duration is set.
+
 ## [0.20.2] - 2026-12-22
 
 ### Google Play

@@ -42,6 +42,8 @@ The pace chart skips unusually slow readings and connects the remaining points s
 
 You can create workouts manually, import GPX/FIT tracks, attach photos, and link equipment. When editing a workout you can add or remove photos (up to 20). On create, the workout name defaults to the localized sport type and follows sport changes until you edit it. On Android you can also record a live GPS track (see below).
 
+When entering a duration, fill in the hours, minutes, or seconds you need. Blank fields count as zero.
+
 ## Live recording (Android)
 
 Open **Add workout → Record** to track a route on the map with live duration, speed, and distance. Keep the recording notification while the session is active. Auto-pause can be toggled on or off.
