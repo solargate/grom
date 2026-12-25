@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.20.3] - 2027-01-03
+
 ### Google Play
 
 - Enter workout durations without clearing prefilled zeros.
@@ -589,7 +591,8 @@ First public release.
 
 - Strava import: convert speed from mph to km/h where applicable
 
-[Unreleased]: https://github.com/solargate/grom/compare/0.20.2...HEAD
+[Unreleased]: https://github.com/solargate/grom/compare/0.20.3...HEAD
+[0.20.3]: https://github.com/solargate/grom/releases/tag/0.20.3
 [0.20.2]: https://github.com/solargate/grom/releases/tag/0.20.2
 [0.20.1]: https://github.com/solargate/grom/releases/tag/0.20.1
 [0.20.0]: https://github.com/solargate/grom/releases/tag/0.20.0
