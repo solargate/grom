@@ -1,0 +1,22 @@
+[Unit]
+Description=Grom workout tracker
+After=network.target
+
+[Service]
+Type=simple
+User=grom
+Group=grom
+ExecStart=/usr/local/bin/grom --config /etc/grom/config.yaml
+Restart=on-failure
+RestartSec=5s
+StandardOutput=journal
+StandardError=journal
+StateDirectory=grom
+StateDirectoryMode=0700
+ProtectSystem=strict
+PrivateTmp=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Enter workout durations without clearing prefilled zeros.
 
+### Added
+
+- **Server:** Include a systemd service in the Linux release archive for automatic startup, restart on failure, and logging to the journal.
+
 ### Fixed
 
 - **UI:** Open workout duration fields blank for zero values and focus Minutes when no duration is set.

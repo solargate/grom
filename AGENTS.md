@@ -127,6 +127,8 @@ cd cmd/grom && go run . --config config-examples/config.dev.notls.yaml
 
 TLS / federation / storage are documented in `docs/admin/configuration.md` (install in `docs/admin/install.md`). Federation **requires** `server.tls.mode` of `static` or `autocert` (not `off`).
 
+The Linux release archive includes `packaging/systemd/grom.service` as `grom.service`. The unit runs `/usr/local/bin/grom` as `grom:grom`, reads `/etc/grom/config.yaml`, and creates the writable state directory `/var/lib/grom`. Use absolute config paths for storage, temporary files, and the ACME cache. Ports below 1024 use the documented `CAP_NET_BIND_SERVICE` drop-in.
+
 Storage driver switch: stop the server, run `grom migrate-storage --from file --to bbolt` (or the reverse; `--dry-run` / `--verify` / `--force` as needed), then set `storage.driver` and restart.
 
 ## Configuration rules

@@ -116,6 +116,9 @@ jobs:
               go build -ldflags "${LDFLAGS}" -o "${outdir}/${bin_name}" ./cmd/grom
 
             cp -a cmd/grom/config-examples "${outdir}/config-examples"
+            if [[ "$goos" == "linux" ]]; then
+              cp packaging/systemd/grom.service "${outdir}/grom.service"
+            fi
 
             if [[ "$archive_ext" == "tar.gz" ]]; then
               tar -C build -czf "dist/${pkg}.tar.gz" "${pkg}"

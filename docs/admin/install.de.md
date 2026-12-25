@@ -10,7 +10,7 @@ Vorgefertigte Pakete erscheinen mit jedem [GitHub-Release](https://github.com/so
 
 | Asset | Inhalt |
 |-------|--------|
-| `grom-<version>-linux-amd64.tar.gz` | Server-Binary + `config-examples/` |
+| `grom-<version>-linux-amd64.tar.gz` | Server-Binary + `config-examples/` + `grom.service` |
 | `grom-<version>-darwin-arm64.zip` | Server-Binary + `config-examples/` (Apple Silicon) |
 | `grom-<version>-darwin-amd64.zip` | Server-Binary + `config-examples/` (Intel Mac) |
 | `grom-<version>-windows-amd64.zip` | Server-Binary + `config-examples/` |
@@ -46,6 +46,56 @@ Copy-Item config-examples/config.dev.notls.yaml config.yaml
 Ohne `--config` (oder `-c`) sucht Grom nach `config.yaml` im aktuellen Arbeitsverzeichnis. Relative Speicherpfade beziehen sich auf das Verzeichnis der Binärdatei.
 
 Der Android-Client kann sich mit derselben Instanz verbinden, wenn der Server vom Gerät aus erreichbar ist. Geben Sie die aus Sicht des Geräts erreichbare Adresse ein. Die Wahl der Serveradresse und die Anmeldung beschreibt der [Benutzerüberblick](../user/overview.md). Die Swagger-Oberfläche finden Sie auf dem laufenden Server unter `/api/docs/`.
+
+## Als systemd-Dienst starten {#systemd}
+
+Öffnen Sie unter Linux mit systemd ein Terminal im entpackten Release-Verzeichnis, das `grom` und `grom.service` enthält. Legen Sie bei einer Neuinstallation das Dienstkonto an und installieren Sie die Dateien. Liegt `nologin` in Ihrer Distribution an einem anderen Ort, passen Sie den Pfad im Befehl `useradd` an.
+
+```bash
+sudo useradd --system --user-group --home-dir /var/lib/grom --no-create-home --shell /usr/sbin/nologin grom
+sudo install -o root -g root -m 0755 grom /usr/local/bin/grom
+sudo install -o root -g root -m 0644 grom.service /etc/systemd/system/grom.service
+sudo install -d -o root -g grom -m 0750 /etc/grom
+sudo install -o root -g grom -m 0640 config-examples/config.prod.notls.yaml /etc/grom/config.yaml
+sudoedit /etc/grom/config.yaml
+```
+
+Setzen Sie `auth.jwt_secret` auf einen langen Zufallswert und ersetzen Sie den Abschnitt `storage` durch die folgenden Einstellungen. systemd legt `/var/lib/grom` für den Dienst an. Grom erstellt die Unterverzeichnisse.
+
+```yaml
+storage:
+  driver: bbolt
+  location: /var/lib/grom/data
+  temp_dir: /var/lib/grom/tmp
+```
+
+Verwenden Sie die HTTP-Konfiguration für einen lokalen Test. Grom lauscht auf allen Netzwerkschnittstellen. Beschränken Sie daher während des Tests den Zugriff auf Port 8080 und richten Sie [TLS](configuration.md#tls-profiles) ein, bevor Sie den Server öffentlich erreichbar machen.
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now grom
+systemctl status grom
+sudo journalctl -u grom -f
+```
+
+Beenden Sie die Logansicht mit `Ctrl+C` und prüfen Sie mit `curl -fsS http://localhost:8080/api/v1/server-info`, ob Grom antwortet.
+
+### TLS und Ports unter 1024
+
+Richten Sie für `autocert` [TLS](configuration.md#tls-profiles) ein, behalten Sie die absoluten Speicherpfade von oben bei und setzen Sie `server.tls.autocert.cache_dir` auf `/var/lib/grom/acme-cache`. Die integrierte `autocert`-Funktion verwendet Port 80 für ACME und standardmäßig Port 443 für HTTPS. Für diese oder andere Ports unter 1024 führen Sie `sudo systemctl edit grom` aus und fügen Sie die folgenden Einstellungen hinzu.
+
+```ini
+[Service]
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+```
+
+Führen Sie `sudo systemctl restart grom` aus, nachdem Sie die Konfiguration oder die Diensteinstellungen geändert haben. Stellen Sie bei statischem TLS sicher, dass `grom` das Zertifikat und den Schlüssel an den konfigurierten absoluten Pfaden lesen kann.
+
+### Bestehenden Server umstellen oder aktualisieren
+
+- **Vom manuellen Start umstellen.** Beenden Sie den bisherigen Prozess und [sichern Sie](backup-restore.md) Konfiguration und Daten. Installieren Sie die Dienstdateien wie oben beschrieben und verwenden Sie Ihre bestehende Konfiguration in `/etc/grom/config.yaml` mit den oben angegebenen Berechtigungen. Behalten Sie den Speichertreiber und Ihre geheimen Zugangsdaten bei. Verwenden Sie absolute Pfade für Datenspeicher, temporäre Dateien, eine gegebenenfalls separat abgelegte bbolt-Datenbank sowie TLS-Dateien oder den ACME-Cache. Lösen Sie bisherige relative Pfade ausgehend vom Verzeichnis der alten Binärdatei auf. Kopieren Sie die Daten an die konfigurierten Speicherorte und geben Sie `grom` Zugriff. Legen Sie benötigte Verzeichnisse außerhalb von `/var/lib/grom` vor dem Start an, geben Sie `grom` Schreibrechte und tragen Sie die Pfade mit `ReadWritePaths=` unter `[Service]` über `sudo systemctl edit grom` ein.
+- **Dienst aktualisieren.** Führen Sie `sudo systemctl stop grom` aus und [sichern Sie](backup-restore.md) den Server. Wiederholen Sie die `install`-Befehle für die Binärdatei und die Dienstdatei aus dem neuen Release-Verzeichnis. Behalten Sie Ihre Konfiguration, zusätzlichen systemd-Einstellungen und Daten bei. Führen Sie `sudo systemctl daemon-reload` und `sudo systemctl start grom` aus und prüfen Sie anschließend den Status und das Journal.
 
 ## Nächste Schritte
 
