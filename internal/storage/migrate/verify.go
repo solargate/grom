@@ -92,11 +92,15 @@ func collectRecords(backend storage.Backend, location, domain string, verifyStor
 		}
 		expected := *profile
 		expected.RebuildWorkoutStats(items)
+		expected.ReconcileUsedSports("")
 		if verifyStoredStats && (profile.TotalWorkouts == nil || *profile.TotalWorkouts != *expected.TotalWorkouts) {
 			return nil, fmt.Errorf("workout total differs from saved workouts for user %q", user.Nickname)
 		}
 		if verifyStoredStats && (!profile.HasWorkoutStats() || !maps.EqualFunc(*profile.Workouts, *expected.Workouts, slices.Equal)) {
 			return nil, fmt.Errorf("workout history differs from saved workouts for user %q", user.Nickname)
+		}
+		if verifyStoredStats && !slices.Equal(profile.UsedSportTypes, expected.UsedSportTypes) {
+			return nil, fmt.Errorf("used sport types differ from saved workouts for user %q", user.Nickname)
 		}
 		if err := records.add([4]string{"profile", user.ID}, expected); err != nil {
 			return nil, err

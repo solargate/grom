@@ -1352,61 +1352,78 @@ func TestProfileLastSportTypeTracksNewestByStartDate(t *testing.T) {
 }
 
 func TestProfileUsedSportTypesRecencyAndPrune(t *testing.T) {
-	ta := setupTestApp(t)
-	ta.register(t, "alice", "alice@example.com", "password12")
-	token, user := ta.login(t, "alice@example.com", "password12")
-	userID, _ := user["id"].(string)
-	nickname, _ := user["nickname"].(string)
+	for _, driver := range []config.StorageDriver{config.StorageDriverFile, config.StorageDriverBBolt} {
+		t.Run(string(driver), func(t *testing.T) {
+			ta := setupTestAppWithDriver(t, driver)
+			ta.register(t, "alice", "alice@example.com", "password12")
+			token, _ := ta.login(t, "alice@example.com", "password12")
 
-	w := ta.doJSON(t, http.MethodPost, "/api/v1/workouts", map[string]any{
-		"name": "Run one", "sport_type": "Run", "start_date": "2026-07-01T10:00:00Z",
-	}, token)
-	expectStatus(t, w, http.StatusCreated)
-	runID, _ := decodeObject(t, w)["id"].(string)
+			assertSports := func(want ...string) {
+				t.Helper()
+				w := ta.doJSON(t, http.MethodGet, "/api/v1/profile", nil, token)
+				expectStatus(t, w, http.StatusOK)
+				assertUsedSportTypes(t, decodeObject(t, w), want)
+				w = ta.doJSON(t, http.MethodGet, "/api/v1/users/alice/weekly-stats", nil, token)
+				expectStatus(t, w, http.StatusOK)
+				assertUsedSportTypes(t, decodeObject(t, w), want)
+			}
+			body := func(name, sport, date string) map[string]string {
+				return map[string]string{"name": name, "sport_type": sport, "start_date": date}
+			}
+			run := body("Run one", "Run", "2026-07-09T10:00:00Z")
+			w := ta.doJSON(t, http.MethodPost, "/api/v1/workouts", run, token)
+			expectStatus(t, w, http.StatusCreated)
+			runPath := "/api/v1/workouts/" + decodeObject(t, w)["id"].(string)
+			assertSports("Run")
 
-	w = ta.doJSON(t, http.MethodGet, "/api/v1/profile", nil, token)
-	expectStatus(t, w, http.StatusOK)
-	profile := decodeObject(t, w)
-	assertUsedSportTypes(t, profile, []string{"Run"})
+			w = ta.doMultipart(t, http.MethodPost, "/api/v1/workouts", token,
+				body("Imported ride", "Ride", "2026-07-06T08:40:00Z"),
+				map[string][]filePart{
+					"track": {{filename: "sample.gpx", data: readTestdata(t, "tracks/1-sample.gpx")}},
+				})
+			expectStatus(t, w, http.StatusCreated)
+			ridePath := "/api/v1/workouts/" + decodeObject(t, w)["id"].(string)
+			assertSports("Ride", "Run")
 
-	w = ta.doJSON(t, http.MethodPost, "/api/v1/workouts", map[string]any{
-		"name": "Ride one", "sport_type": "Ride", "start_date": "2026-07-02T10:00:00Z",
-	}, token)
-	expectStatus(t, w, http.StatusCreated)
-	rideID, _ := decodeObject(t, w)["id"].(string)
+			run["name"] = "Run renamed"
+			expectStatus(t, ta.doJSON(t, http.MethodPut, runPath, run, token), http.StatusOK)
+			assertSports("Run", "Ride")
 
-	w = ta.doJSON(t, http.MethodGet, "/api/v1/profile", nil, token)
-	expectStatus(t, w, http.StatusOK)
-	profile = decodeObject(t, w)
-	assertUsedSportTypes(t, profile, []string{"Ride", "Run"})
+			w = ta.doJSON(t, http.MethodPost, "/api/v1/workouts",
+				body("Another run", "Run", "2026-07-10T10:00:00Z"), token)
+			expectStatus(t, w, http.StatusCreated)
+			secondRunPath := "/api/v1/workouts/" + decodeObject(t, w)["id"].(string)
 
-	w = ta.doJSON(t, http.MethodPut, "/api/v1/workouts/"+runID, map[string]any{
-		"name": "Run one edited", "sport_type": "Walk", "start_date": "2026-07-01T10:00:00Z",
-	}, token)
-	expectStatus(t, w, http.StatusOK)
+			run["sport_type"] = "Walk"
+			expectStatus(t, ta.doJSON(t, http.MethodPut, runPath, run, token), http.StatusOK)
+			assertSports("Walk", "Run", "Ride")
 
-	w = ta.doJSON(t, http.MethodGet, "/api/v1/profile", nil, token)
-	expectStatus(t, w, http.StatusOK)
-	profile = decodeObject(t, w)
-	assertUsedSportTypes(t, profile, []string{"Walk", "Ride", "Run"})
+			expectStatus(t, ta.doJSON(t, http.MethodPut, secondRunPath,
+				body("Walking now", "Walk", "2026-07-10T10:00:00Z"), token), http.StatusOK)
+			assertSports("Walk", "Ride")
 
-	if err := ta.app.RefreshLastSportType(nickname, userID); err != nil {
-		t.Fatalf("RefreshLastSportType: %v", err)
+			alice, err := ta.app.Users.FindByNickname("alice")
+			if err != nil {
+				t.Fatal(err)
+			}
+			profile, err := ta.app.Users.GetProfile(alice.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			profile.UsedSportTypes = []string{"Walk", "Run", "Walk"}
+			if err := ta.app.Users.PutProfile(alice.ID, *profile); err != nil {
+				t.Fatal(err)
+			}
+			assertSports("Walk", "Ride")
+
+			expectStatus(t, ta.doJSON(t, http.MethodDelete, ridePath, nil, token), http.StatusNoContent)
+			assertSports("Walk")
+
+			expectStatus(t, ta.doJSON(t, http.MethodDelete, "/api/v1/workouts",
+				map[string]string{"password": "password12"}, token), http.StatusNoContent)
+			assertSports()
+		})
 	}
-	w = ta.doJSON(t, http.MethodGet, "/api/v1/profile", nil, token)
-	expectStatus(t, w, http.StatusOK)
-	profile = decodeObject(t, w)
-	assertUsedSportTypes(t, profile, []string{"Walk", "Ride"})
-
-	w = ta.doJSON(t, http.MethodDelete, "/api/v1/workouts/"+rideID, nil, token)
-	expectStatus(t, w, http.StatusNoContent)
-	if err := ta.app.RefreshLastSportType(nickname, userID); err != nil {
-		t.Fatalf("RefreshLastSportType after delete: %v", err)
-	}
-	w = ta.doJSON(t, http.MethodGet, "/api/v1/profile", nil, token)
-	expectStatus(t, w, http.StatusOK)
-	profile = decodeObject(t, w)
-	assertUsedSportTypes(t, profile, []string{"Walk"})
 }
 
 func assertUsedSportTypes(t *testing.T, profile map[string]any, want []string) {

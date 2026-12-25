@@ -192,7 +192,9 @@ type actorDeleteUsers struct {
 	byNick map[string]*users.User
 }
 
-func (m *actorDeleteUsers) FindByEmail(string) (*users.User, error) { return nil, users.ErrUserNotFound }
+func (m *actorDeleteUsers) FindByEmail(string) (*users.User, error) {
+	return nil, users.ErrUserNotFound
+}
 func (m *actorDeleteUsers) FindByID(id string) (*users.User, error) {
 	for _, u := range m.byNick {
 		if u.ID == id {
@@ -215,7 +217,7 @@ func (m *actorDeleteUsers) Create(string, string, string, string) (*users.User, 
 func (m *actorDeleteUsers) UpdateProfile(string, string) (*users.User, error) {
 	return nil, users.ErrUserNotFound
 }
-func (m *actorDeleteUsers) UpdatePassword(string, string) error              { return users.ErrUserNotFound }
+func (m *actorDeleteUsers) UpdatePassword(string, string) error { return users.ErrUserNotFound }
 func (m *actorDeleteUsers) SetLastEquipmentForSport(string, string, []string) error {
 	return nil
 }
@@ -225,13 +227,7 @@ func (m *actorDeleteUsers) GetProfile(string) (*users.Profile, error) {
 }
 func (m *actorDeleteUsers) PutProfile(string, users.Profile) error { return nil }
 func (m *actorDeleteUsers) SetLastSportType(string, string) error  { return nil }
-func (m *actorDeleteUsers) TouchUsedSportType(string, string) error {
-	return nil
-}
-func (m *actorDeleteUsers) PruneUsedSportTypes(string, map[string]struct{}) error {
-	return nil
-}
-func (m *actorDeleteUsers) Delete(string) error { return users.ErrUserNotFound }
+func (m *actorDeleteUsers) Delete(string) error                    { return users.ErrUserNotFound }
 
 type actorDeleteFollows struct {
 	mu      sync.Mutex

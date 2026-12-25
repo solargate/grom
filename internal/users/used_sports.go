@@ -1,46 +1,50 @@
 package users
 
-// MoveSportToFront returns list with sport at index 0. Empty sport is a no-op.
-// If sport was already present it is moved, not duplicated.
-func MoveSportToFront(list []string, sport string) []string {
-	if sport == "" {
-		return cloneStringSlice(list)
-	}
-	out := make([]string, 0, len(list)+1)
-	out = append(out, sport)
-	for _, s := range list {
-		if s != sport && s != "" {
-			out = append(out, s)
-		}
-	}
-	return out
-}
+import (
+	"cmp"
+	"slices"
+)
 
-// PruneUsedSports keeps only types present in remaining, preserving order.
-func PruneUsedSports(list []string, remaining map[string]struct{}) []string {
-	if len(list) == 0 {
-		return nil
+// ReconcileUsedSports keeps the order of sports still present in the workout
+// history and puts the sport of a newly saved workout first. For sports without
+// a recorded position, the latest UTC start day provides a fallback order.
+func (p *Profile) ReconcileUsedSports(savedSport string) bool {
+	if !p.HasWorkoutStats() {
+		return false
 	}
-	out := make([]string, 0, len(list))
-	for _, s := range list {
-		if s == "" {
-			continue
-		}
-		if _, ok := remaining[s]; ok {
-			out = append(out, s)
-		}
-	}
-	if len(out) == 0 {
-		return nil
-	}
-	return out
-}
 
-func cloneStringSlice(in []string) []string {
-	if len(in) == 0 {
-		return nil
+	latestDay := make(map[string]string, len(p.UsedSportTypes))
+	for day, rows := range *p.Workouts {
+		for _, row := range rows {
+			if sport := row.SportType; sport != "" && day > latestDay[sport] {
+				latestDay[sport] = day
+			}
+		}
 	}
-	out := make([]string, len(in))
-	copy(out, in)
-	return out
+	var ordered []string
+	if _, ok := latestDay[savedSport]; ok {
+		ordered = append(ordered, savedSport)
+		delete(latestDay, savedSport)
+	}
+	for _, sport := range p.UsedSportTypes {
+		if _, ok := latestDay[sport]; ok {
+			ordered = append(ordered, sport)
+			delete(latestDay, sport)
+		}
+	}
+	if len(latestDay) > 0 {
+		missing := make([]string, 0, len(latestDay))
+		for sport := range latestDay {
+			missing = append(missing, sport)
+		}
+		slices.SortFunc(missing, func(a, b string) int {
+			return cmp.Or(cmp.Compare(latestDay[b], latestDay[a]), cmp.Compare(a, b))
+		})
+		ordered = append(ordered, missing...)
+	}
+	if slices.Equal(p.UsedSportTypes, ordered) {
+		return false
+	}
+	p.UsedSportTypes = ordered
+	return true
 }

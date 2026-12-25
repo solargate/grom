@@ -55,8 +55,8 @@ func (a *App) deleteAllWorkouts(ctx *gin.Context) {
 
 	deleted, deleteErr := a.Workouts.DeleteAll(user.Nickname)
 	a.scheduleWorkoutDeleteDelivery(user.Nickname, deleted)
-	// Even a partial deletion changes these derived values. Recalculate on an
-	// empty history too, so a retry can repair a previous recalculation failure.
+	// Refresh the default sport and equipment totals even when deletion was
+	// partial or a retry finds no workouts.
 	profileErr := a.RefreshLastSportType(user.Nickname, userID)
 	equipmentErr := a.EquipmentDistance.RecalculateAll(user.Nickname)
 	if err := errors.Join(deleteErr, profileErr, equipmentErr); err != nil {

@@ -86,7 +86,7 @@ func (s *WorkoutsStore) Create(nickname string, workout *workouts.Workout) (*wor
 	workout.Device = workouts.NormalizeDevice(workout.Device)
 
 	var created *workouts.Workout
-	err = s.withWorkoutChange(nickname, nil, workout, func() error {
+	err = s.withWorkoutChange(nickname, nil, workout, workout.SportType, func() error {
 		created, err = s.saveNewWorkout(nickname, workout)
 		return err
 	})
@@ -155,7 +155,11 @@ func (s *WorkoutsStore) writeMetadata(nickname string, workout *workouts.Workout
 	} else if err != nil {
 		return err
 	}
-	return s.withWorkoutChange(nickname, old, workout, func() error {
+	savedSport := ""
+	if old == nil {
+		savedSport = workout.SportType
+	}
+	return s.withWorkoutChange(nickname, old, workout, savedSport, func() error {
 		return writeWorkoutYAML(filePath, workout)
 	})
 }
@@ -184,7 +188,7 @@ func (s *WorkoutsStore) Update(nickname string, workout *workouts.Workout) (*wor
 	oldBase := filepath.Base(oldDir)
 	newBase := filepath.Base(newDir)
 
-	err = s.withWorkoutChange(nickname, old, workout, func() error {
+	err = s.withWorkoutChange(nickname, old, workout, workout.SportType, func() error {
 		if oldBase == newBase {
 			return writeWorkoutYAML(filepath.Join(oldDir, oldBase+".yaml"), workout)
 		}
@@ -469,9 +473,9 @@ func (s *WorkoutsStore) Delete(nickname, workoutID string) error {
 	}
 	if err != nil {
 		// A damaged workout can still be deleted. Rebuild from what remains.
-		return s.withWorkoutStats(nickname, false, func(*users.Profile) bool { return false }, remove)
+		return s.withWorkoutStats(nickname, false, "", func(*users.Profile) bool { return false }, remove)
 	}
-	return s.withWorkoutChange(nickname, old, nil, remove)
+	return s.withWorkoutChange(nickname, old, nil, "", remove)
 }
 
 func (s *WorkoutsStore) DeleteAll(nickname string) ([]string, error) {
@@ -511,7 +515,7 @@ func (s *WorkoutsStore) DeleteAll(nickname string) ([]string, error) {
 	if len(saved) == 0 {
 		return deleted, nil
 	}
-	err = s.withWorkoutStats(nickname, false, func(profile *users.Profile) bool {
+	err = s.withWorkoutStats(nickname, false, "", func(profile *users.Profile) bool {
 		profile.RebuildWorkoutStats(nil)
 		return true
 	}, func() error {

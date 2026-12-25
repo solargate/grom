@@ -626,10 +626,12 @@ func TestMigratePreservesUserProfile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := fileBackend.Workouts().Create(user.Nickname, &workouts.Workout{
-		Name: "Ride", SportType: "Ride", StartDate: time.Now().UTC(),
-	}); err != nil {
-		t.Fatal(err)
+	for i, sport := range []string{"Run", "Walk", "Ride"} {
+		if _, err := fileBackend.Workouts().Create(user.Nickname, &workouts.Workout{
+			Name: sport, SportType: sport, StartDate: time.Date(2026, 7, 1+i, 0, 0, 0, 0, time.UTC),
+		}); err != nil {
+			t.Fatal(err)
+		}
 	}
 	if err := fileBackend.Users().PutProfile(user.ID, users.Profile{
 		LastSportType: "Ride",
@@ -637,7 +639,7 @@ func TestMigratePreservesUserProfile(t *testing.T) {
 			"Run":  {"eq-1"},
 			"Ride": {"bike-1", "bike-2"},
 		},
-		UsedSportTypes: []string{"Ride", "Run", "Walk"},
+		UsedSportTypes: []string{"Walk", "Swim", "Ride"},
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -670,13 +672,13 @@ func TestMigratePreservesUserProfile(t *testing.T) {
 	if profile.LastSportType != "Ride" {
 		t.Fatalf("sport = %q", profile.LastSportType)
 	}
-	if profile.TotalWorkouts == nil || *profile.TotalWorkouts != 1 {
-		t.Fatalf("bbolt workout total = %v, want 1", profile.TotalWorkouts)
+	if profile.TotalWorkouts == nil || *profile.TotalWorkouts != 3 {
+		t.Fatalf("bbolt workout total = %v, want 3", profile.TotalWorkouts)
 	}
 	if got := profile.LastEquipmentBySport["Ride"]; len(got) != 2 || got[0] != "bike-1" {
 		t.Fatalf("equipment: %#v", profile.LastEquipmentBySport)
 	}
-	if len(profile.UsedSportTypes) != 3 || profile.UsedSportTypes[0] != "Ride" || profile.UsedSportTypes[2] != "Walk" {
+	if len(profile.UsedSportTypes) != 3 || profile.UsedSportTypes[0] != "Walk" || profile.UsedSportTypes[1] != "Ride" || profile.UsedSportTypes[2] != "Run" {
 		t.Fatalf("used sports: %#v", profile.UsedSportTypes)
 	}
 	_ = boltBackend.Close()
@@ -719,13 +721,13 @@ func TestMigratePreservesUserProfile(t *testing.T) {
 	if roundTrip.LastSportType != "Ride" {
 		t.Fatalf("round-trip sport = %q", roundTrip.LastSportType)
 	}
-	if roundTrip.TotalWorkouts == nil || *roundTrip.TotalWorkouts != 1 {
-		t.Fatalf("round-trip workout total = %v, want 1", roundTrip.TotalWorkouts)
+	if roundTrip.TotalWorkouts == nil || *roundTrip.TotalWorkouts != 3 {
+		t.Fatalf("round-trip workout total = %v, want 3", roundTrip.TotalWorkouts)
 	}
 	if got := roundTrip.LastEquipmentBySport["Run"]; len(got) != 1 || got[0] != "eq-1" {
 		t.Fatalf("round-trip equipment: %#v", roundTrip.LastEquipmentBySport)
 	}
-	if len(roundTrip.UsedSportTypes) != 3 || roundTrip.UsedSportTypes[0] != "Ride" {
+	if len(roundTrip.UsedSportTypes) != 3 || roundTrip.UsedSportTypes[0] != "Walk" || roundTrip.UsedSportTypes[1] != "Ride" || roundTrip.UsedSportTypes[2] != "Run" {
 		t.Fatalf("round-trip used sports: %#v", roundTrip.UsedSportTypes)
 	}
 }

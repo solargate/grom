@@ -9,6 +9,7 @@ import 'package:grom/auth_storage.dart';
 import 'package:grom/l10n/app_localizations.dart';
 import 'package:grom/pages/profile_page.dart';
 import 'package:grom/server_storage.dart';
+import 'package:grom/widgets/sport_type_toggle.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -244,6 +245,59 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('alice'), findsOneWidget);
     expect(find.textContaining('Total workouts'), findsNothing);
+  });
+
+  testWidgets('weekly sport order follows the server and resets removed sport',
+      (tester) async {
+    var sports = ['Run', 'Ride'];
+    final api = ApiRequest(
+        client: profileClient(
+      weeklyStats: () => {
+        'used_sport_types': sports,
+        'weeks': [
+          for (var i = 0; i < 12; i++)
+            {
+              'start_date': DateTime.utc(2026, 9, 14 + i * 7)
+                  .toIso8601String()
+                  .substring(0, 10),
+              'duration_seconds': 0,
+              'by_sport': <String, Object>{},
+            },
+        ],
+      },
+    ));
+    Widget page(int token) => wrap(ProfilePage(
+          nickname: 'alice',
+          api: api,
+          workoutRefreshToken: token,
+        ));
+    List<(String, bool)> buttons() => tester
+        .widgetList<SportTypeToggleButton>(find.byType(SportTypeToggleButton))
+        .map((button) => (button.sportTypeId, button.selected))
+        .toList();
+
+    await tester.pumpWidget(page(0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Run'));
+    await tester.pumpAndSettle();
+    expect(buttons(), [('Run', true), ('Ride', false)]);
+
+    sports = ['Ride', 'Run'];
+    await tester.pumpWidget(page(1));
+    await tester.pumpAndSettle();
+    expect(buttons(), [('Ride', false), ('Run', true)]);
+
+    sports = ['Ride'];
+    await tester.pumpWidget(page(2));
+    await tester.pumpAndSettle();
+    expect(buttons(), [('Ride', false)]);
+    expect(
+      tester
+          .widgetList<SportFilterButton>(find.byType(SportFilterButton))
+          .first
+          .selected,
+      isTrue,
+    );
   });
 
   testWidgets('shows follower and following count cards', (tester) async {

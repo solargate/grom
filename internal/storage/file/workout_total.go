@@ -21,10 +21,13 @@ func (b *Backend) GetProfileWithWorkoutTotal(userID string) (*users.Profile, err
 	if err != nil {
 		return nil, err
 	}
-	if !profile.HasWorkoutStats() {
+	rebuild := !profile.HasWorkoutStats()
+	if rebuild {
 		if err := b.workoutRepo.rebuildWorkoutStats(nickname, &profile); err != nil {
 			return nil, err
 		}
+	}
+	if profile.ReconcileUsedSports("") || rebuild {
 		if err := b.users.saveProfile(nickname, profile); err != nil {
 			slog.Warn("failed to save workout statistics", "user", nickname, "err", err)
 		}
@@ -32,15 +35,16 @@ func (b *Backend) GetProfileWithWorkoutTotal(userID string) (*users.Profile, err
 	return &profile, nil
 }
 
-func (s *WorkoutsStore) withWorkoutChange(nickname string, before, after *workouts.Workout, mutate func() error) error {
-	return s.withWorkoutStats(nickname, users.SameWorkoutSummary(before, after), func(profile *users.Profile) bool {
+func (s *WorkoutsStore) withWorkoutChange(nickname string, before, after *workouts.Workout, savedSport string, mutate func() error) error {
+	unchanged := savedSport == "" && users.SameWorkoutSummary(before, after)
+	return s.withWorkoutStats(nickname, unchanged, savedSport, func(profile *users.Profile) bool {
 		return profile.ApplyWorkoutChange(before, after)
 	}, mutate)
 }
 
 // withWorkoutStats runs under workoutCommitMu. Invalidation keeps interrupted
 // changes recoverable from the committed workout metadata.
-func (s *WorkoutsStore) withWorkoutStats(nickname string, unchanged bool, apply func(*users.Profile) bool, mutate func() error) error {
+func (s *WorkoutsStore) withWorkoutStats(nickname string, unchanged bool, savedSport string, apply func(*users.Profile) bool, mutate func() error) error {
 	if s.users == nil {
 		return mutate()
 	}
@@ -70,6 +74,10 @@ func (s *WorkoutsStore) withWorkoutStats(nickname string, unchanged bool, apply 
 			return mutationErr
 		}
 	}
+	if mutationErr != nil {
+		savedSport = ""
+	}
+	profile.ReconcileUsedSports(savedSport)
 	if err := s.users.saveProfile(nickname, profile); err != nil {
 		slog.Warn("failed to save workout statistics", "user", nickname, "err", err)
 	}

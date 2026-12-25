@@ -222,7 +222,7 @@ func (s *WorkoutsStore) Create(nickname string, workout *workouts.Workout) (*wor
 		if err := s.putWorkout(tx, nickname, workout); err != nil {
 			return err
 		}
-		if err := s.updateWorkoutStats(tx, nickname, nil, workout); err != nil {
+		if err := s.updateWorkoutStats(tx, nickname, nil, workout, workout.SportType); err != nil {
 			return err
 		}
 		path := workoutDirPath(s.dataDir, nickname, workout.StartDate, workout.ID)
@@ -329,7 +329,11 @@ func (s *WorkoutsStore) writeMetadata(nickname string, workout *workouts.Workout
 		if err := s.putWorkout(tx, nickname, workout); err != nil {
 			return err
 		}
-		return s.updateWorkoutStats(tx, nickname, old, workout)
+		savedSport := ""
+		if old == nil {
+			savedSport = workout.SportType
+		}
+		return s.updateWorkoutStats(tx, nickname, old, workout, savedSport)
 	})
 }
 
@@ -386,7 +390,7 @@ func (s *WorkoutsStore) Update(nickname string, workout *workouts.Workout) (*wor
 		if err := s.putWorkout(tx, nickname, workout); err != nil {
 			return err
 		}
-		if err := s.updateWorkoutStats(tx, nickname, old, workout); err != nil {
+		if err := s.updateWorkoutStats(tx, nickname, old, workout, workout.SportType); err != nil {
 			return err
 		}
 		if oldKey != newKey {
@@ -603,7 +607,7 @@ func (s *WorkoutsStore) Delete(nickname, workoutID string) error {
 		if err := s.deleteWorkoutMeta(tx, nickname, w); err != nil {
 			return err
 		}
-		if err := s.updateWorkoutStats(tx, nickname, w, nil); err != nil {
+		if err := s.updateWorkoutStats(tx, nickname, w, nil, ""); err != nil {
 			return err
 		}
 		// Roll back the metadata transaction on a blob error, leaving the

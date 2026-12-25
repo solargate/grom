@@ -59,9 +59,8 @@ type App struct {
 	profileRefreshWG        sync.WaitGroup
 	workoutDeleteDeliveryWG sync.WaitGroup
 	userDeletionLocks       sync.Map
-	// profileSportsMu serializes TouchUsedSportType with RefreshLastSportType so an
-	// async prune cannot drop a sport type that was touched after a stale List.
-	profileSportsMu sync.Mutex
+	// Serialize the scans that refresh the default sport by workout start date.
+	lastSportMu sync.Mutex
 }
 
 func NewApp() (*App, error) {
@@ -227,7 +226,6 @@ func (a *App) stravaJobManager() *strava.JobManager {
 			a.EquipmentDistance,
 			func(userID, nickname string, workout *workouts.Workout) {
 				a.touchLastEquipmentFromWorkout(userID, workout)
-				a.touchUsedSportFromWorkout(userID, workout)
 			},
 			func(userID, nickname string) {
 				a.scheduleRefreshLastSportType(nickname, userID)

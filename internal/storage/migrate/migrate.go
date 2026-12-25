@@ -241,6 +241,7 @@ func copyAll(src, dst storage.Backend, location, federationDomain string) (*Resu
 			profile = &users.Profile{}
 		}
 		profile.RebuildWorkoutStats(ws)
+		profile.ReconcileUsedSports("")
 		if err := dst.Users().PutProfile(u.ID, *profile); err != nil {
 			return result, fmt.Errorf("import profile %s: %w", u.Nickname, err)
 		}

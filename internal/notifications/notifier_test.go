@@ -63,11 +63,9 @@ func (s *stubUsers) RemoveEquipmentFromLastSets(string, string) error { return n
 func (s *stubUsers) GetProfile(string) (*users.Profile, error) {
 	return &users.Profile{}, nil
 }
-func (s *stubUsers) PutProfile(string, users.Profile) error               { return nil }
-func (s *stubUsers) SetLastSportType(string, string) error                { return nil }
-func (s *stubUsers) TouchUsedSportType(string, string) error              { return nil }
-func (s *stubUsers) PruneUsedSportTypes(string, map[string]struct{}) error { return nil }
-func (s *stubUsers) Delete(string) error                                  { return users.ErrUserNotFound }
+func (s *stubUsers) PutProfile(string, users.Profile) error { return nil }
+func (s *stubUsers) SetLastSportType(string, string) error  { return nil }
+func (s *stubUsers) Delete(string) error                    { return users.ErrUserNotFound }
 
 type stubWorkouts struct {
 	byKey map[string]*workouts.Workout

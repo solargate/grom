@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Google Play
+
+- Recently saved sports appear first in My workouts and the weekly chart. Sports disappear when their last workout is removed.
+
+### Fixed
+
+- **Server:** Update the used sports list when a workout is saved or deleted so the workout filter and weekly chart show the current sports in save order.
+- **UI:** Keep the latest sport filter options when profile refreshes overlap.
+
 ## [0.20.3] - 2027-01-03
 
 ### Google Play

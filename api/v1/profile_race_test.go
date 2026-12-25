@@ -2,76 +2,71 @@ package v1_test
 
 import (
 	"net/http"
+	"slices"
 	"sync"
 	"testing"
-	"time"
+
+	"github.com/solargate/grom/internal/config"
 )
 
-func TestProfileUsedSportTypesRaceRefreshAndTouch(t *testing.T) {
-	ta := setupTestApp(t)
-	ta.register(t, "alice", "alice@example.com", "password12")
-	token, user := ta.login(t, "alice@example.com", "password12")
-	nickname, _ := user["nickname"].(string)
-	userID, _ := user["id"].(string)
-	if nickname == "" || userID == "" {
-		t.Fatal("missing user fields")
-	}
-
-	// Seed one sport type via workout create.
-	w := ta.doJSON(t, http.MethodPost, "/api/v1/workouts", map[string]any{
-		"name":             "Seed run",
-		"sport_type":       "Run",
-		"start_date":       time.Date(2026, 8, 1, 10, 0, 0, 0, time.UTC).Format(time.RFC3339),
-		"duration_seconds": 1800,
-		"distance":         5000,
-	}, token)
-	expectStatus(t, w, http.StatusCreated)
-
-	const workers = 24
-	var wg sync.WaitGroup
-	wg.Add(workers * 2)
-	for i := 0; i < workers; i++ {
-		go func(n int) {
-			defer wg.Done()
-			sport := "Walk"
-			if n%2 == 0 {
-				sport = "Ride"
+func TestProfileUsedSportTypesConcurrentSavesAndReads(t *testing.T) {
+	for _, driver := range []config.StorageDriver{config.StorageDriverFile, config.StorageDriverBBolt} {
+		t.Run(string(driver), func(t *testing.T) {
+			ta := setupTestAppWithDriver(t, driver)
+			ta.register(t, "alice", "alice@example.com", "password12")
+			token, _ := ta.login(t, "alice@example.com", "password12")
+			body := func(sport string) map[string]string {
+				return map[string]string{
+					"name": sport, "sport_type": sport, "start_date": "2026-08-01T10:00:00Z",
+				}
 			}
-			body := map[string]any{
-				"name":             "Concurrent",
-				"sport_type":       sport,
-				"start_date":       time.Date(2026, 8, 2, 10, 0, 0, 0, time.UTC).Add(time.Duration(n) * time.Minute).Format(time.RFC3339),
-				"duration_seconds": 1200,
-				"distance":         3000,
+			save := func(sport string) string {
+				t.Helper()
+				w := ta.doJSON(t, http.MethodPost, "/api/v1/workouts", body(sport), token)
+				expectStatus(t, w, http.StatusCreated)
+				return "/api/v1/workouts/" + decodeObject(t, w)["id"].(string)
 			}
-			_ = ta.doJSON(t, http.MethodPost, "/api/v1/workouts", body, token)
-		}(i)
-		go func() {
-			defer wg.Done()
-			_ = ta.app.RefreshLastSportType(nickname, userID)
-		}()
-	}
-	wg.Wait()
+			runPath := save("Run")
+			swimPath := save("Swim")
 
-	w = ta.doJSON(t, http.MethodGet, "/api/v1/profile", nil, token)
-	expectStatus(t, w, http.StatusOK)
-	profile := decodeObject(t, w)
-	raw, _ := profile["used_sport_types"].([]any)
-	got := make([]string, 0, len(raw))
-	for _, item := range raw {
-		if s, ok := item.(string); ok {
-			got = append(got, s)
-		}
-	}
-	has := func(sport string) bool {
-		for _, s := range got {
-			if s == sport {
-				return true
+			var wg sync.WaitGroup
+			start := make(chan struct{})
+			for range 12 {
+				wg.Go(func() {
+					<-start
+					if w := ta.doJSON(t, http.MethodPost, "/api/v1/workouts", body("Ride"), token); w.Code != http.StatusCreated {
+						t.Errorf("concurrent create = %d: %s", w.Code, w.Body)
+					}
+				})
+				wg.Go(func() {
+					<-start
+					if w := ta.doJSON(t, http.MethodGet, "/api/v1/profile", nil, token); w.Code != http.StatusOK {
+						t.Errorf("concurrent profile read = %d: %s", w.Code, w.Body)
+					}
+				})
 			}
-		}
-		return false
-	}
-	if !has("Run") || !has("Walk") || !has("Ride") {
-		t.Fatalf("used_sport_types missing concurrent sports: %#v", got)
+			wg.Go(func() {
+				<-start
+				if w := ta.doJSON(t, http.MethodPut, runPath, body("Walk"), token); w.Code != http.StatusOK {
+					t.Errorf("concurrent update = %d: %s", w.Code, w.Body)
+				}
+			})
+			wg.Go(func() {
+				<-start
+				if w := ta.doJSON(t, http.MethodDelete, swimPath, nil, token); w.Code != http.StatusNoContent {
+					t.Errorf("concurrent delete = %d: %s", w.Code, w.Body)
+				}
+			})
+			close(start)
+			wg.Wait()
+
+			w := ta.doJSON(t, http.MethodGet, "/api/v1/users/alice/weekly-stats", nil, token)
+			expectStatus(t, w, http.StatusOK)
+			sports := decodeWeeklyStats(t, w).UsedSportTypes
+			slices.Sort(sports)
+			if !slices.Equal(sports, []string{"Ride", "Walk"}) {
+				t.Fatalf("used sports = %v, want Ride and Walk", sports)
+			}
+		})
 	}
 }

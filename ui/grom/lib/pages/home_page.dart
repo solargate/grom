@@ -62,6 +62,7 @@ class HomePage extends StatefulWidget {
     this.onRegister,
     this.onSportFilterChromeChanged,
     this.onMyWorkoutsLayoutChromeChanged,
+    this.api,
   });
 
   final String? nickname;
@@ -79,19 +80,21 @@ class HomePage extends StatefulWidget {
   final VoidCallback? onRegister;
   final ValueChanged<SportFilterChrome>? onSportFilterChromeChanged;
   final ValueChanged<MyWorkoutsLayoutChrome>? onMyWorkoutsLayoutChromeChanged;
+  final ApiRequest? api;
 
   @override
   State<HomePage> createState() => HomePageState();
 }
 
 class HomePageState extends State<HomePage> with TickerProviderStateMixin {
-  final ApiRequest _api = ApiRequest();
+  late final ApiRequest _api = widget.api ?? ApiRequest();
 
   TabController? _tabController;
   bool _showFeedTab = false;
   HomeFeedTab _activeTab = HomeFeedTab.myWorkouts;
   String? _authToken;
   bool _isLoadingTabs = true;
+  int _tabLoadGeneration = 0;
 
   List<String> _usedSportTypes = const [];
   Set<String> _includedSportTypes = {};
@@ -155,6 +158,7 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
   }
 
   Future<void> _loadTabState({bool resetToDefaultTab = false}) async {
+    final generation = ++_tabLoadGeneration;
     if (widget.nickname == null) {
       setState(() {
         _showFeedTab = false;
@@ -163,7 +167,8 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
         _includedSportTypes = {};
         _filterExpanded = false;
       });
-      _syncTabController(showFeedTab: false, preferredTab: HomeFeedTab.myWorkouts);
+      _syncTabController(
+          showFeedTab: false, preferredTab: HomeFeedTab.myWorkouts);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || widget.nickname != null) return;
         _notifySportFilterChrome();
@@ -184,12 +189,11 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
         _api.listFollowing(token),
         _api.getProfile(token),
       ]);
-      if (!mounted) return;
+      if (!mounted || generation != _tabLoadGeneration) return;
 
       final following = results[0] as List<FollowInfo>;
       final profile = results[1] as UserProfile;
-      final showFeedTab =
-          following.any((follow) => follow.status == 'active');
+      final showFeedTab = following.any((follow) => follow.status == 'active');
       final preferredTab = showFeedTab && resetToDefaultTab
           ? HomeFeedTab.feed
           : _activeTab == HomeFeedTab.feed && !showFeedTab
@@ -226,12 +230,13 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
       _notifySportFilterChrome();
       _notifyMyWorkoutsLayoutChrome();
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || generation != _tabLoadGeneration) return;
       setState(() {
         _showFeedTab = false;
         _isLoadingTabs = false;
       });
-      _syncTabController(showFeedTab: false, preferredTab: HomeFeedTab.myWorkouts);
+      _syncTabController(
+          showFeedTab: false, preferredTab: HomeFeedTab.myWorkouts);
       _notifySportFilterChrome();
       _notifyMyWorkoutsLayoutChrome();
     }
@@ -434,9 +439,8 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
     ];
 
     final ownSportTypes = _ownListSportTypes;
-    final ownEmptyMessage = ownSportTypes != null
-        ? l10n.noWorkoutsMatchSportFilter
-        : null;
+    final ownEmptyMessage =
+        ownSportTypes != null ? l10n.noWorkoutsMatchSportFilter : null;
 
     final tabViews = <Widget>[
       if (_showFeedTab)
@@ -444,6 +448,7 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
           key: _feedListKeys[HomeFeedTab.feed],
           nickname: widget.nickname!,
           scope: 'feed',
+          api: _api,
           scrollController: _scrollControllers[HomeFeedTab.feed]!,
           refreshToken: widget.refreshToken,
           federationEnabled: widget.federationEnabled,
@@ -460,6 +465,7 @@ class HomePageState extends State<HomePage> with TickerProviderStateMixin {
         key: _feedListKeys[HomeFeedTab.myWorkouts],
         nickname: widget.nickname!,
         scope: 'own',
+        api: _api,
         scrollController: _scrollControllers[HomeFeedTab.myWorkouts]!,
         refreshToken: widget.refreshToken,
         federationEnabled: widget.federationEnabled,

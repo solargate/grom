@@ -10,7 +10,7 @@ import (
 
 func (b *Backend) GetProfileWithWorkoutTotal(userID string) (*users.Profile, error) {
 	profile, err := b.users.GetProfile(userID)
-	if err != nil || profile.HasWorkoutStats() {
+	if err != nil || (profile.HasWorkoutStats() && !profile.ReconcileUsedSports("")) {
 		return profile, err
 	}
 	err = b.db.Update(func(tx *bolt.Tx) error {
@@ -23,19 +23,22 @@ func (b *Backend) GetProfileWithWorkoutTotal(userID string) (*users.Profile, err
 			return err
 		}
 		profile = &current
-		if profile.HasWorkoutStats() {
-			return nil
+		rebuild := !profile.HasWorkoutStats()
+		if rebuild {
+			if err := rebuildWorkoutStats(tx, user.Nickname, profile); err != nil {
+				return err
+			}
 		}
-		if err := rebuildWorkoutStats(tx, user.Nickname, profile); err != nil {
-			return err
+		if profile.ReconcileUsedSports("") || rebuild {
+			return b.users.putProfile(tx, userID, *profile)
 		}
-		return b.users.putProfile(tx, userID, *profile)
+		return nil
 	})
 	return profile, err
 }
 
 // updateWorkoutStats runs after the metadata change in the same transaction.
-func (s *WorkoutsStore) updateWorkoutStats(tx *bolt.Tx, nickname string, before, after *workouts.Workout) error {
+func (s *WorkoutsStore) updateWorkoutStats(tx *bolt.Tx, nickname string, before, after *workouts.Workout, savedSport string) error {
 	userID := tx.Bucket(bucketIdxUsersNick).Get([]byte(strings.ToLower(nickname)))
 	if userID == nil {
 		return nil
@@ -45,7 +48,7 @@ func (s *WorkoutsStore) updateWorkoutStats(tx *bolt.Tx, nickname string, before,
 	if err != nil {
 		return err
 	}
-	if profile.HasWorkoutStats() && users.SameWorkoutSummary(before, after) {
+	if savedSport == "" && profile.HasWorkoutStats() && users.SameWorkoutSummary(before, after) {
 		return nil
 	}
 	if !profile.ApplyWorkoutChange(before, after) {
@@ -53,6 +56,7 @@ func (s *WorkoutsStore) updateWorkoutStats(tx *bolt.Tx, nickname string, before,
 			return err
 		}
 	}
+	profile.ReconcileUsedSports(savedSport)
 	return store.putProfile(tx, string(userID), profile)
 }
 

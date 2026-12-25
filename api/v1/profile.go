@@ -48,6 +48,7 @@ func (a *App) getProfile(ctx *gin.Context) {
 		return
 	}
 
+	ctx.Header("Cache-Control", "no-store")
 	profile, err := a.Backend.GetProfileWithWorkoutTotal(userID)
 	if err != nil {
 		respondInternal(ctx, "failed to load profile", err)
@@ -66,18 +67,6 @@ func (a *App) saveLastEquipmentForSport(userID, sportType string, equipmentIDs [
 	}
 }
 
-func (a *App) rememberUsedSportType(userID, sportType string) {
-	a.profileSportsMu.Lock()
-	defer a.profileSportsMu.Unlock()
-	if err := a.Users.TouchUsedSportType(userID, sportType); err != nil {
-		slog.Warn("failed to remember used sport type",
-			"user_id", userID,
-			"sport_type", sportType,
-			"err", err,
-		)
-	}
-}
-
 func (a *App) touchLastEquipmentFromWorkout(userID string, workout *workouts.Workout) {
 	if workout == nil {
 		return
@@ -85,29 +74,16 @@ func (a *App) touchLastEquipmentFromWorkout(userID string, workout *workouts.Wor
 	a.saveLastEquipmentForSport(userID, workout.SportType, workoutEquipmentIDs(workout.Equipment))
 }
 
-func (a *App) touchUsedSportFromWorkout(userID string, workout *workouts.Workout) {
-	if workout == nil {
-		return
-	}
-	a.rememberUsedSportType(userID, workout.SportType)
-}
-
 // RefreshLastSportType rescans the user's workouts and stores the sport of the newest one.
-// It also prunes used_sport_types entries that no longer appear on any workout.
-// Serialized with rememberUsedSportType so prune cannot apply a List snapshot taken
-// before a concurrent Touch.
 func (a *App) RefreshLastSportType(nickname, userID string) error {
-	a.profileSportsMu.Lock()
-	defer a.profileSportsMu.Unlock()
+	a.lastSportMu.Lock()
+	defer a.lastSportMu.Unlock()
 
 	items, err := a.Workouts.List(nickname)
 	if err != nil {
 		return err
 	}
-	if err := a.Users.SetLastSportType(userID, workouts.NewestSportType(items)); err != nil {
-		return err
-	}
-	return a.Users.PruneUsedSportTypes(userID, workouts.UniqueSportTypes(items))
+	return a.Users.SetLastSportType(userID, workouts.NewestSportType(items))
 }
 
 func (a *App) scheduleRefreshLastSportType(nickname, userID string) {

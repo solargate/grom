@@ -34,7 +34,7 @@ func TestWorkoutTotalRecoversAfterProfileWriteFailure(t *testing.T) {
 	func() {
 		workoutCommitMu.Lock()
 		defer workoutCommitMu.Unlock()
-		err = b.workoutRepo.withWorkoutChange(user.Nickname, nil, item, func() error {
+		err = b.workoutRepo.withWorkoutChange(user.Nickname, nil, item, item.SportType, func() error {
 			// Block the final profile write after the invalidation has succeeded.
 			if err := os.Mkdir(profilePath+".tmp", 0700); err != nil {
 				return err
@@ -57,6 +57,9 @@ func TestWorkoutTotalRecoversAfterProfileWriteFailure(t *testing.T) {
 	profile, err = b.GetProfileWithWorkoutTotal(user.ID)
 	if err != nil || !profile.HasWorkoutStats() || *profile.TotalWorkouts != 1 || len((*profile.Workouts)["2026-11-27"]) != 1 {
 		t.Fatalf("expected recovered statistics, got %+v, err = %v", profile, err)
+	}
+	if len(profile.UsedSportTypes) != 1 || profile.UsedSportTypes[0] != "Run" {
+		t.Fatalf("expected recovered used sport, got %v", profile.UsedSportTypes)
 	}
 	raw, err := os.ReadFile(profilePath)
 	if err != nil {
